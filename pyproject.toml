@@ -1,0 +1,34 @@
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line_length = 88
+known_first_party = ["webEnglishCenter"]
+skip_gitignore = true
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+extend-exclude = ["migrations", "node_modules", "staticfiles", "frontend", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP"]
+ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_unused_configs = true
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[tool.djlint]
+profile = "django"
+indent = 4
+blank_line_after_tag = true

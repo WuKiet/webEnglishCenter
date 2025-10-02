@@ -1,0 +1,56 @@
+﻿[
+  {
+    "model": "main.teacher",
+    "pk": 1,
+    "fields": {
+      "full_name": "Alice Nguyen",
+      "email": "alice.nguyen@example.com",
+      "phone": "+84901111222",
+      "expertise": "IELTS Preparation",
+      "status": "active"
+    }
+  },
+  {
+    "model": "main.teacher",
+    "pk": 2,
+    "fields": {
+      "full_name": "Brian Tran",
+      "email": "brian.tran@example.com",
+      "phone": "+84903334455",
+      "expertise": "Business English",
+      "status": "active"
+    }
+  },
+  {
+    "model": "main.student",
+    "pk": 1,
+    "fields": {
+      "full_name": "Chi Le",
+      "email": "chi.le@student.com",
+      "phone": "+84905556677",
+      "status": "active"
+    }
+  },
+  {
+    "model": "main.student",
+    "pk": 2,
+    "fields": {
+      "full_name": "Duy Vo",
+      "email": "duy.vo@student.com",
+      "phone": "+84908889900",
+      "status": "active"
+    }
+  },
+  {
+    "model": "main.course",
+    "pk": 1,
+    "fields": {
+      "title": "English Fundamentals",
+      "code": "ENG-101",
+      "description": "Foundation course covering essential grammar and speaking skills.",
+      "status": "enrolling",
+      "tuition_fee": 1800000,
+      "teachers": [1, 2]
+    }
+  }
+]

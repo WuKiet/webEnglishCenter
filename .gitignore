@@ -1,0 +1,85 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache/
+.pytest_cache/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# PyBuilder
+target/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+media/
+staticfiles/
+celerybeat-schedule
+celerybeat.pid
+
+# Environments
+.env
+.env.*
+*.env
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Redis / Celery
+*.rdb
+
+# IDEs / editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / frontend
+node_modules/
+.bsb.lock
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.parcel-cache/
+.cache/
+.next/
+out/
+tmp/
+temp/
+.eslintcache
+.stylelintcache
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
