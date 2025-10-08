@@ -1,0 +1,16 @@
+{% extends "public/base_public.html" %}
+{% load static %}
+
+{% block title %}Trang chủ - EnglishCenter{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public/home.css' %}" />
+{% endblock extra_css %}
+
+{% block content %}
+  {% include "public/partials/home_content.html" %}
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'js/public/home.js' %}"></script>
+{% endblock extra_js %}

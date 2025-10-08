@@ -1,0 +1,40 @@
+{% extends "public/base_public.html" %}
+{% load static %}
+
+{% block title %}Đăng nhập - English Center{% endblock title %}
+
+{% block extra_css %}
+  <link href="{% static 'css/public/login.css' %}" rel="stylesheet" />
+{% endblock extra_css %}
+
+{% block content %}
+  <div class="login-container">
+    <div class="background-animation">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+      <div class="shape shape-4"></div>
+    </div>
+
+    <div class="login-wrapper">
+      <div
+        id="loginCard"
+        class="login-card"
+        hx-get="{% url 'account_login' %}?partial=1{% if request.GET.next %}&next={{ request.GET.next|urlencode }}{% endif %}"
+        hx-trigger="load"
+        hx-target="#loginCard"
+        hx-swap="innerHTML"
+      >
+        <div class="text-center py-5">
+          <div class="spinner-border" role="status" aria-label="Đang tải"></div>
+        </div>
+
+        <noscript>{% include "account/_login_form.html" %}</noscript>
+      </div>
+    </div>
+  </div>
+{% endblock content %}
+
+{% block extra_js %}
+  <script src="{% static 'js/public/login.js' %}"></script>
+{% endblock extra_js %}

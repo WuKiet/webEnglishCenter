@@ -1,0 +1,78 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block title %}Nháº­p kháº©u há»c viÃªn{% endblock title %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h1 class="h5 mb-0">Nháº­p kháº©u há»c viÃªn</h1>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ list_url }}{% if return_query %}?{{ return_query }}{% endif %}">? Quay láº¡i danh sÃ¡ch</a>
+    </div>
+    <div class="card-body">
+      <p class="text-muted">
+        Cháº¥p nháº­n tá»‡p CSV hoáº·c XLSX. DÃ²ng Ä‘áº§u tiÃªn pháº£i lÃ  tiÃªu Ä‘á» vá»›i cÃ¡c cá»™t: full_name, gender, birth_date, email, phone,
+        address, level, status, current_class, notes.
+      </p>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if return_query %}
+          <input type="hidden" name="return_url" value="{{ return_query }}" />
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label" for="id_file">{{ form.file.label }}</label>
+          {{ form.file }}
+          {% if form.file.help_text %}
+            <div class="form-text">{{ form.file.help_text }}</div>
+          {% endif %}
+          {% for error in form.file.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-end gap-2">
+          <a class="btn btn-outline-secondary" href="{{ list_url }}{% if return_query %}?{{ return_query }}{% endif %}">Há»§y</a>
+          <button class="btn btn-primary" type="submit">Táº£i lÃªn</button>
+        </div>
+      </form>
+
+      {% if row_errors %}
+        <hr />
+        <h2 class="h6">Báº£ng lá»—i</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>DÃ²ng</th>
+                <th>Lá»—i</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in row_errors %}
+                <tr>
+                  <td>{{ row.row }}</td>
+                  <td>
+                    <ul class="mb-0 ps-3">
+                      {% for message in row.messages %}
+                        <li>{{ message }}</li>
+                      {% endfor %}
+                    </ul>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock content %}

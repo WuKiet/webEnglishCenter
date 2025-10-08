@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Xóa giáo viên{% endblock title %}
+
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h1 class="h5 mb-0">Xóa giáo viên</h1>
+    </div>
+    <div class="card-body">
+      <p>Bạn có chắc chắn muốn xóa giáo viên <strong>{{ object.full_name }}</strong> ({{ object.email }})?</p>
+      <form method="post">
+        {% csrf_token %}
+        {% if return_query %}
+          <input type="hidden" name="return_url" value="{{ return_query }}" />
+        {% endif %}
+        <div class="d-flex justify-content-end gap-2">
+          <a class="btn btn-outline-secondary" href="{{ list_url }}{% if return_query %}?{{ return_query }}{% endif %}">Hủy</a>
+          <button class="btn btn-danger" type="submit">Xóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock content %}

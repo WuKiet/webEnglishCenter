@@ -1,0 +1,224 @@
+/* Home Page Specific Styles */
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-radius: 0 0 30px 30px;
+  color: #fff;
+  margin-bottom: 50px;
+  padding: 100px 0;
+}
+
+.hero-section h1 {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.hero-section p {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+}
+
+.hero-image {
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+}
+
+/* About Section */
+.about-section {
+  padding: 80px 0;
+}
+
+.section-title {
+  color: var(--secondary-color);
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.section-subtitle {
+  color: #6c757d;
+  font-size: 1.2rem;
+  margin-bottom: 50px;
+}
+
+/* Feature Cards */
+.feature-card {
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgb(0 0 0 / 5%);
+  height: 100%;
+  margin-bottom: 30px;
+  padding: 30px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+  box-shadow: 0 15px 30px rgb(0 0 0 / 10%);
+  transform: translateY(-10px);
+}
+
+.feature-card i {
+  color: var(--primary-color);
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.feature-card h4 {
+  color: var(--secondary-color);
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+/* Statistics Section */
+.stats-section {
+  background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+  color: #fff;
+  margin: 80px 0;
+  padding: 80px 0;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.stat-label {
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+
+/* Courses Section */
+.courses-section {
+  padding: 80px 0;
+}
+
+.course-card {
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgb(0 0 0 / 5%);
+  height: 100%;
+  margin-bottom: 30px;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.course-card:hover {
+  box-shadow: 0 15px 30px rgb(0 0 0 / 10%);
+  transform: translateY(-5px);
+}
+
+.course-image {
+  background-position: center;
+  background-size: cover;
+  height: 200px;
+}
+
+.course-content {
+  padding: 25px;
+}
+
+.course-title {
+  color: var(--secondary-color);
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+/* Consultation Section */
+.consultation-section {
+  background-color: #f8f9fa;
+  border-radius: 30px;
+  margin: 80px 0;
+  padding: 80px 0;
+}
+
+.consultation-form {
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgb(0 0 0 / 5%);
+  padding: 40px;
+}
+
+/* Course modal overlay */
+.course-modal-overlay {
+  align-items: center;
+  animation: fade-in 0.2s ease;
+  background: rgb(0 0 0 / 55%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 30px;
+  position: fixed;
+  z-index: 1055;
+}
+
+.course-modal-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+  max-width: 540px;
+  padding: 40px 35px;
+  position: relative;
+  width: 100%;
+}
+
+.course-modal-card .btn-close {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+
+.course-modal-title {
+  color: var(--secondary-color);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.course-modal-description {
+  color: #4f5d75;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+
+.course-modal-image {
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 10%);
+  margin-top: 20px;
+  width: 100%;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Responsive */
+@media (width <= 768px) {
+  .hero-section {
+    padding: 60px 0;
+    text-align: center;
+  }
+
+  .hero-section h1 {
+    font-size: 2.2rem;
+  }
+
+  .section-title {
+    font-size: 2rem;
+  }
+
+  .stat-number {
+    font-size: 2.5rem;
+  }
+
+  .consultation-form {
+    padding: 25px;
+  }
+}

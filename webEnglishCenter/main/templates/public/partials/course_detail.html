@@ -1,0 +1,27 @@
+<div id="course-modal" class="course-modal-overlay" role="dialog" aria-modal="true">
+  <div class="course-modal-card">
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Đóng"
+      hx-get="{% url 'public:home' %}?course=__clear__"
+      hx-target="#course-modal"
+      hx-swap="outerHTML"
+    ></button>
+    <div class="course-modal-body">
+      <h3 class="course-modal-title">{{ course.title }}</h3>
+      <p class="course-modal-description">{{ course.description }}</p>
+      <img
+        src="{{ course.image }}"
+        alt="{{ course.title }}"
+        class="course-modal-image"
+        loading="lazy"
+        width="720"
+        height="480"
+      />
+      <div class="mt-3">
+        <a href="#consultation" class="btn btn-primary">Đăng ký tư vấn ngay</a>
+      </div>
+    </div>
+  </div>
+</div>

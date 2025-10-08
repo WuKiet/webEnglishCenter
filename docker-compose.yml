@@ -12,6 +12,7 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: webEnglishCenter.settings.prod
+      POSTGRES_HOST: postgres
     volumes:
       - .:/app
       - static_volume:/app/staticfiles
@@ -30,6 +31,7 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: webEnglishCenter.settings.prod
+      POSTGRES_HOST: postgres
     volumes:
       - .:/app
     working_dir: /app/webEnglishCenter
@@ -47,6 +49,7 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: webEnglishCenter.settings.prod
+      POSTGRES_HOST: postgres
     volumes:
       - .:/app
     working_dir: /app/webEnglishCenter
@@ -70,7 +73,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - '5432:5432'
+      - '5434:5432'
 
   redis:
     image: redis:8.2.1
