@@ -183,6 +183,16 @@ class BasePersonForm(PhoneNormalizationMixin, FlatpickrDateMixin, forms.ModelFor
             existing = widget.attrs.get("class", "")
             widget.attrs["class"] = f"{existing} {css_class}".strip()
 
+        phone_field_name = getattr(self, "phone_field_name", None)
+        if phone_field_name and phone_field_name in self.fields:
+            phone_field = self.fields[phone_field_name]
+            phone_attrs = phone_field.widget.attrs
+            phone_attrs["class"] = f"{phone_attrs.get('class', '')} phone-input".strip()
+            phone_attrs.setdefault("inputmode", "tel")
+            phone_attrs.setdefault("autocomplete", "tel")
+            phone_attrs.setdefault("placeholder", _("Ví dụ: 0912345678"))
+            phone_attrs.setdefault("data-phone-mask", "vi-VN")
+
     def clean_phone(self) -> str | None:
         return self._clean_phone(self.phone_field_name)
 
@@ -267,9 +277,6 @@ class TeacherForm(BasePersonForm):
     def clean_approval_limit(self) -> Decimal:
         return _normalize_decimal_value(self.cleaned_data.get("approval_limit"))
 
-    def clean_salary(self) -> Decimal:
-        return _normalize_decimal_value(self.cleaned_data.get("salary"))
-
 
 class FinancialManagerForm(BasePersonForm):
     class Meta:
@@ -298,6 +305,7 @@ class FinancialManagerForm(BasePersonForm):
                     {
                         "class": f"{widget.attrs.get('class', '')} form-control currency-input".strip(),
                         "inputmode": "decimal",
+                        "data-currency-mask": "vi-VN",
                         "placeholder": "0",
                     }
                 )
@@ -339,7 +347,13 @@ class CourseForm(StyledModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.fields["price"].widget.attrs.setdefault("inputmode", "decimal")
+        price_field = self.fields.get("price")
+        if price_field:
+            price_attrs = price_field.widget.attrs
+            price_attrs["class"] = f"{price_attrs.get('class', '')} currency-input".strip()
+            price_attrs.setdefault("inputmode", "decimal")
+            price_attrs.setdefault("placeholder", "0")
+            price_attrs.setdefault("data-currency-mask", "vi-VN")
         self.fields["price"].widget.attrs.setdefault("placeholder", "0")
 
 

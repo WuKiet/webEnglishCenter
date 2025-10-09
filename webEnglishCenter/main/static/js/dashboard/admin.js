@@ -176,6 +176,134 @@
     });
   };
 
+  const sanitizeCurrencyValue = (value) => String(value ?? '').replace(/[^\d]/g, '');
+
+  const formatCurrencyValue = (digits) => {
+    if (!digits) {
+      return '';
+    }
+    const parsed = Number.parseInt(digits, 10);
+    if (Number.isNaN(parsed)) {
+      return '';
+    }
+    return parsed.toLocaleString('vi-VN');
+  };
+
+  const enhanceCurrencyInput = (input) => {
+    if (input.dataset.currencyEnhanced === 'true') {
+      return;
+    }
+    input.dataset.currencyEnhanced = 'true';
+
+    const applyFormattedDisplay = () => {
+      const digits = sanitizeCurrencyValue(input.value);
+      input.value = formatCurrencyValue(digits);
+      input.dataset.lastRawValue = digits;
+    };
+
+    const stripFormatting = () => {
+      input.value = sanitizeCurrencyValue(input.value);
+    };
+
+    input.addEventListener('focus', stripFormatting);
+    input.addEventListener('blur', applyFormattedDisplay);
+    input.addEventListener('input', () => {
+      const rawDigits = sanitizeCurrencyValue(input.value);
+      input.value = rawDigits;
+      input.dataset.lastRawValue = rawDigits;
+    });
+
+    applyFormattedDisplay();
+  };
+
+  const sanitizePhoneValue = (value) => String(value ?? '').replace(/[^\d+]/g, '');
+
+  const normalizePhoneDigits = (value) => {
+    let digits = String(value ?? '').replace(/[^\d]/g, '');
+    if (digits.startsWith('84') && digits.length === 11) {
+      digits = `0${digits.slice(2)}`;
+    }
+    if (digits.startsWith('+84') && digits.length === 13) {
+      digits = `0${digits.slice(3)}`;
+    }
+    return digits;
+  };
+
+  const formatPhoneValue = (digits) => {
+    if (!digits) {
+      return '';
+    }
+    const normalized = normalizePhoneDigits(digits);
+    if (normalized.length === 10) {
+      return normalized.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+    }
+    if (normalized.length === 11) {
+      return normalized.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3');
+    }
+    return normalized;
+  };
+
+  const enhancePhoneInput = (input) => {
+    if (input.dataset.phoneEnhanced === 'true') {
+      return;
+    }
+    input.dataset.phoneEnhanced = 'true';
+
+    const formatForDisplay = () => {
+      input.value = formatPhoneValue(input.value);
+    };
+
+    input.addEventListener('focus', () => {
+      input.value = normalizePhoneDigits(input.value);
+    });
+    input.addEventListener('blur', formatForDisplay);
+    input.addEventListener('input', () => {
+      input.value = normalizePhoneDigits(input.value);
+    });
+
+    formatForDisplay();
+  };
+
+  const initFlatpickrInputs = (root = document) => {
+    if (typeof window.flatpickr !== 'function') {
+      return;
+    }
+    const locale = window.flatpickr.l10ns?.vn || window.flatpickr.l10ns?.default;
+    root.querySelectorAll('.flatpickr:not([data-flatpickr-attached])').forEach((element) => {
+      element.dataset.flatpickrAttached = 'true';
+      window.flatpickr(element, {
+        dateFormat: 'd/m/Y',
+        locale,
+        allowInput: true,
+        clickOpens: true,
+        disableMobile: true,
+      });
+    });
+  };
+
+  const initCurrencyInputs = (root = document) => {
+    root.querySelectorAll('.currency-input').forEach((input) => enhanceCurrencyInput(input));
+  };
+
+  const initPhoneInputs = (root = document) => {
+    root.querySelectorAll('.phone-input').forEach((input) => enhancePhoneInput(input));
+  };
+
+  const initFormEnhancements = (root = document) => {
+    initCurrencyInputs(root);
+    initPhoneInputs(root);
+    initFlatpickrInputs(root);
+  };
+
+  const sanitizeFormBeforeSubmit = (form) => {
+    form.querySelectorAll('.currency-input').forEach((input) => {
+      input.value = sanitizeCurrencyValue(input.value);
+    });
+    form.querySelectorAll('.phone-input').forEach((input) => {
+      input.value = normalizePhoneDigits(input.value);
+    });
+  };
+
   const getNavButton = (section) =>
     document.querySelector('.admin-nav-button[data-section="' + section + '"]');
 
@@ -394,6 +522,14 @@
     panel.outerHTML = studentPanelPlaceholderHTML();
   };
 
+  document.body.addEventListener('submit', (event) => {
+    const form = event.target.closest ? event.target.closest('form') : event.target;
+    if (!form || !form.classList || !form.classList.contains('admin-entity-form')) {
+      return;
+    }
+    sanitizeFormBeforeSubmit(form);
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     const initialSection = document.body.dataset.adminSection || 'overview';
     setActiveNav(initialSection);
@@ -404,6 +540,7 @@
     initDashboardWidgets();
     initScrollAnimations();
     initDaysOfWeekControls();
+    initFormEnhancements();
   });
 
   document.body.addEventListener('htmx:beforeRequest', (event) => {
@@ -472,6 +609,9 @@
   });
 
   document.body.addEventListener('htmx:afterSwap', (event) => {
+    if (event.target) {
+      initFormEnhancements(event.target);
+    }
     if (event.target && event.target.id === 'student-form-panel') {
       const panel = document.getElementById('student-form-panel');
       if (panel) {

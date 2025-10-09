@@ -42,6 +42,8 @@
       enctype="multipart/form-data"
       hx-encoding="multipart/form-data"
       hx-indicator="#student-form-spinner"
+      class="admin-entity-form"
+      data-admin-form="true"
     >
       {% csrf_token %}
       {{ form.media }}
