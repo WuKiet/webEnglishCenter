@@ -1,0 +1,93 @@
+{% load i18n %}
+<div class="modal-header">
+  <div>
+    <h5 class="modal-title">
+      {% if modal_icon %}
+        <i class="{{ modal_icon }} me-2"></i>
+      {% endif %}
+      {{ modal_title }}
+    </h5>
+    {% if subtitle %}
+      <p class="mb-0 text-muted small">{{ subtitle }}</p>
+    {% elif entity %}
+      <p class="mb-0 text-muted small">{{ entity }}</p>
+    {% elif entity_label %}
+      <p class="mb-0 text-muted small">
+        {% if is_update %}
+          {% blocktrans with label=entity_label %}Cập nhật {{ label }}{% endblocktrans %}
+        {% else %}
+          {% blocktrans with label=entity_label %}Thêm {{ label }} mới{% endblocktrans %}
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Đóng' %}"></button>
+</div>
+<form
+  method="post"
+  action="{{ form_action }}"
+  hx-post="{{ form_action }}"
+  hx-target="#admin-modal-content"
+  hx-swap="innerHTML"
+  enctype="multipart/form-data"
+  hx-encoding="multipart/form-data"
+>
+  {% csrf_token %}
+  <div class="modal-body">
+    {{ form.media }}
+    {% if intro_text %}
+      <p class="text-muted small mb-3">{{ intro_text }}</p>
+    {% endif %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger small" role="alert">
+        {% for error in form.non_field_errors %}
+          {{ error }}{% if not forloop.last %}<br />{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="modal-form-grid">
+      {% for field in form %}
+        {% with widget=field.widget_type %}
+          <div class="modal-form-item{% if widget == 'textarea' or widget == 'selectmultiple' or widget == 'checkboxselectmultiple' or widget == 'clearablefileinput' or widget == 'fileinput' %} modal-form-item--full{% endif %}{% if widget == 'checkboxinput' %} modal-form-item--checkbox{% endif %}{% if field.errors %} modal-form-item--error{% endif %}">
+            {% if widget == 'checkboxinput' %}
+              <div class="form-check">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">
+                  {{ field.label }}
+                  {% if field.field.required %}
+                    <span class="text-danger">*</span>
+                  {% endif %}
+                </label>
+              </div>
+            {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {% if field.field.required %}
+                  <span class="text-danger">*</span>
+                {% endif %}
+              </label>
+              {{ field }}
+            {% endif %}
+            {% if field.help_text %}
+              <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+      {% trans "Hủy" %}
+    </button>
+    <button type="submit" class="btn btn-primary">
+      {% if submit_icon %}
+        <i class="{{ submit_icon }} me-2"></i>
+      {% endif %}
+      {{ submit_label|default:_("Lưu") }}
+    </button>
+  </div>
+</form>

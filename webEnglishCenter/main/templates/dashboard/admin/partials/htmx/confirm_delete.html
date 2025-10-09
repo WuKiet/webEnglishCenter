@@ -1,0 +1,35 @@
+{% load i18n %}
+<div class="modal-header">
+  <h5 class="modal-title">
+    {% if modal_icon %}
+      <i class="{{ modal_icon }} me-2"></i>
+    {% endif %}
+    {{ modal_title }}
+  </h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Đóng' %}"></button>
+</div>
+<form
+  method="post"
+  action="{{ form_action }}"
+  hx-post="{{ form_action }}"
+  hx-target="#admin-modal-content"
+  hx-swap="innerHTML"
+>
+  {% csrf_token %}
+  <div class="modal-body">
+    <p class="mb-0">
+      {{ confirm_message }}
+    </p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+      {% trans "Hủy" %}
+    </button>
+    <button type="submit" class="btn btn-danger">
+      {% if submit_icon %}
+        <i class="{{ submit_icon }} me-2"></i>
+      {% endif %}
+      {{ submit_label|default:_("Xóa") }}
+    </button>
+  </div>
+</form>

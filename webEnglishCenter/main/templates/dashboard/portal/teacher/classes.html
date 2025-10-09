@@ -1,0 +1,26 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Lớp phụ trách" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card">
+    <h2>{% trans "Danh sách lớp" %}</h2>
+    <div class="row g-3">
+      {% for class_info in classes %}
+        <div class="col-12 col-lg-6">
+          <article class="course-card h-100">
+            <h3 class="h5 mb-1">{{ class_info.class.name }}</h3>
+            <p class="text-muted mb-2">{{ class_info.course.title }} · {{ class_info.student_count }} {% trans "học viên" %}</p>
+            <p class="text-muted small mb-2">{% trans "Thời gian" %}: {{ class_info.class.start_date|date:"d/m/Y" }} - {{ class_info.class.end_date|date:"d/m/Y" }}</p>
+            {% if class_info.next_session %}
+              <p class="text-muted small mb-0">{% trans "Buổi tiếp theo" %}: {{ class_info.next_session.date|date:"d/m" }} · {{ class_info.next_session.start_time|time:"H:i" }}</p>
+            {% endif %}
+          </article>
+        </div>
+      {% empty %}
+        <p class="text-muted">{% trans "Chưa có lớp học nào." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

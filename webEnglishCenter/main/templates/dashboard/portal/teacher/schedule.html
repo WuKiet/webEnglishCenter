@@ -1,0 +1,50 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Lịch giảng dạy" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <h2>{% trans "Buổi dạy sắp tới" %}</h2>
+    <ul class="timeline">
+      {% for session in upcoming_schedule %}
+        <li>
+          <strong>{{ session.date|date:"d/m" }}</strong>
+          <div class="text-muted small">{{ session.class_group.name }} · {{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }} · {{ session.room|default:_("Đang cập nhật") }}</div>
+        </li>
+      {% empty %}
+        <li class="text-muted">{% trans "Bạn chưa có lịch dạy trong thời gian tới." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Toàn bộ lịch trình" %}</h2>
+    <div class="table-responsive">
+      <table class="table table-portal align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Ngày" %}</th>
+            <th>{% trans "Lớp" %}</th>
+            <th>{% trans "Giờ học" %}</th>
+            <th>{% trans "Phòng" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for group in schedule_timeline %}
+            {% for session in group.sessions %}
+              <tr>
+                <td>{{ session.date|date:"d/m/Y" }}</td>
+                <td>{{ session.class_group.name }}</td>
+                <td>{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</td>
+                <td>{{ session.room|default:_("Đang cập nhật") }}</td>
+              </tr>
+            {% endfor %}
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">{% trans "Không tìm thấy lịch học." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

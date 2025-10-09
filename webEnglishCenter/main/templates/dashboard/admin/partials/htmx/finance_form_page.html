@@ -1,0 +1,136 @@
+{% load i18n %}
+<section id="finance-section" class="finance-section">
+  <div class="admin-form-page">
+    <header class="admin-form-page__header">
+      <div>
+        <nav aria-label="{% trans 'Điều hướng' %}" class="admin-breadcrumb">
+          <a
+            hx-get="{% url 'adminpanel:section' section='finance' %}"
+            hx-target="#finance-section"
+            hx-swap="outerHTML"
+            hx-vals="{&quot;section&quot;: &quot;finance&quot;}"
+            class="admin-breadcrumb__link"
+          >
+            <i class="fas fa-arrow-left"></i>
+            {% trans "Quay lại danh sách tài chính" %}
+          </a>
+        </nav>
+        <h2 class="admin-form-page__title">
+          {% if panel_icon %}
+            <i class="{{ panel_icon }} me-2"></i>
+          {% endif %}
+          {{ panel_title }}
+        </h2>
+        {% if intro_text %}
+          <p class="text-muted mb-0">{{ intro_text }}</p>
+        {% endif %}
+      </div>
+      <div class="admin-form-header-actions">
+        <button
+          type="button"
+          class="btn btn-light"
+          hx-get="{% url 'adminpanel:section' section='finance' %}"
+          hx-target="#finance-section"
+          hx-swap="outerHTML"
+          hx-vals="{&quot;section&quot;: &quot;finance&quot;}"
+        >
+          <i class="fas fa-list"></i>
+          {% trans "Danh sách" %}
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-form-card">
+      <form
+        method="post"
+        action="{{ form_action }}"
+        hx-post="{{ form_action }}"
+        hx-target="#finance-section"
+        hx-swap="outerHTML"
+        hx-vals="{&quot;section&quot;: &quot;finance&quot;}"
+        enctype="multipart/form-data"
+        hx-encoding="multipart/form-data"
+        hx-indicator="#finance-form-spinner"
+        class="admin-form-page__form"
+      >
+        {% csrf_token %}
+        {{ form.media }}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small mb-3" role="alert">
+            {% for error in form.non_field_errors %}
+              {{ error }}{% if not forloop.last %}<br />{% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="modal-form-grid">
+          {% for field in form %}
+            {% with widget=field.widget_type %}
+              {% if widget == "checkboxinput" %}
+                <div class="modal-form-item modal-form-item--checkbox{% if field.errors %} modal-form-item--error{% endif %}">
+                  <div class="form-check">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">
+                      {{ field.label }}
+                      {% if field.field.required %}
+                        <span class="text-danger">*</span>
+                      {% endif %}
+                    </label>
+                  </div>
+                  {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                  {% endif %}
+                  {% for error in field.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="modal-form-item{% if widget == 'textarea' or widget == 'selectmultiple' or widget == 'checkboxselectmultiple' or widget == 'clearablefileinput' or widget == 'fileinput' %} modal-form-item--full{% endif %}{% if field.errors %} modal-form-item--error{% endif %}">
+                  <label class="form-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                      <span class="text-danger">*</span>
+                    {% endif %}
+                  </label>
+                  {{ field }}
+                  {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                  {% endif %}
+                  {% for error in field.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+          {% endfor %}
+        </div>
+
+        <div class="admin-form-footer">
+          <button
+            type="button"
+            class="btn btn-light"
+            hx-get="{% url 'adminpanel:section' section='finance' %}"
+            hx-target="#finance-section"
+            hx-swap="outerHTML"
+            hx-vals="{&quot;section&quot;: &quot;finance&quot;}"
+          >
+            {% trans "Hủy" %}
+          </button>
+          <button type="submit" class="btn btn-primary">
+            {% if submit_icon %}
+              <i class="{{ submit_icon }} me-2"></i>
+            {% endif %}
+            {{ submit_label|default:_("Lưu") }}
+          </button>
+        </div>
+
+        <div id="finance-form-spinner" class="admin-form-spinner" aria-hidden="true">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">{% trans "Đang xử lý" %}</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

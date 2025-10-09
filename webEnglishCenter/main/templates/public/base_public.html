@@ -1,9 +1,10 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="EnglishCenter cung cấp khóa học IELTS chất lượng và lộ trình cá nhân hóa cho học viên Việt Nam."
@@ -13,6 +14,19 @@
       content="EnglishCenter, tiếng Anh, IELTS, luyện thi, khóa học tiếng Anh, lộ trình cá nhân hóa"
     />
     <title>{% block title %}EnglishCenter - Học tiếng Anh hiệu quả{% endblock title %}</title>
+    <script>
+      (function () {
+        try {
+          const storedTheme = localStorage.getItem('public-theme');
+          if (storedTheme) {
+            document.documentElement.dataset.theme = storedTheme;
+            document.documentElement.setAttribute('data-theme', storedTheme);
+          }
+        } catch (error) {
+          /* ignore */
+        }
+      })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}" />
@@ -22,36 +36,63 @@
     <script defer src="https://unpkg.com/hyperscript.org@0.9.12"></script>
   </head>
   <body data-bs-spy="scroll" data-bs-target="#navbarNav" data-bs-offset="100" hx-indicator="#global-indicator">
-    <nav class="navbar main-header navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
-      <div class="container">
+    <nav class="navbar main-header navbar-expand-lg fixed-top">
+      <div class="container align-items-center">
         <a class="navbar-brand" href="{% url 'public:home' %}" hx-get="{% url 'public:home' %}" hx-target=".main-content" hx-push-url="true">
           <img
             src="{% static 'images/public/logo.png' %}"
-            class="logo rounded-top"
+            class="logo"
             alt="EnglishCenter Logo"
-            width="120"
+            width="124"
             height="48"
           />
         </a>
-        <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
+        <div class="navbar-actions d-flex align-items-center gap-2 order-lg-3 ms-auto">
+          <button
+            class="btn btn-ghost nav-theme-toggle"
+            type="button"
+            id="publicThemeToggle"
+            aria-label="Đổi giao diện sáng/tối"
+            data-theme-preference="light"
+          >
+            <i class="fas fa-moon"></i>
+          </button>
+          <a class="btn btn-gradient d-none d-lg-inline-flex" href="{% url 'account_login' %}">
+            <span>Đăng nhập</span>
+            <i class="fas fa-arrow-right-long ms-2"></i>
+          </a>
+        </div>
+        <button
+          class="navbar-toggler order-lg-2 ms-2"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-label="Toggle navigation"
+        >
           <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
+        <div class="collapse navbar-collapse order-lg-2" id="navbarNav">
+          <ul class="navbar-nav ms-lg-auto align-items-lg-center">
             <li class="nav-item">
-              <a class="nav-link text-start p-2" href="{% url 'public:home' %}" hx-get="{% url 'public:home' %}" hx-target=".main-content" hx-push-url="true">Trang chủ</a>
+              <a class="nav-link" href="{% url 'public:home' %}" hx-get="{% url 'public:home' %}" hx-target=".main-content" hx-push-url="true">Trang chủ</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-start p-2" href="#about">Giới thiệu</a>
+              <a class="nav-link" href="#about">Giới thiệu</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-start p-2" href="#courses">Khóa học IELTS</a>
+              <a class="nav-link" href="#courses">Khóa học IELTS</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-start p-2" href="#consultation">Đăng ký tư vấn</a>
+              <a class="nav-link" href="#consultation">Đăng ký tư vấn</a>
             </li>
-            <li class="nav-item mt-2 mt-lg-0">
-              <a class="btn btn-primary text-start p-2" href="{% url 'account_login' %}">Đăng nhập</a>
+            <li class="nav-item">
+              <a class="nav-link" href="#testimonials">Cảm nhận học viên</a>
+            </li>
+            <li class="nav-item d-lg-none mt-3 w-100">
+              <a class="btn btn-gradient w-100" href="{% url 'account_login' %}">
+                <span>Đăng nhập</span>
+                <i class="fas fa-arrow-right-long ms-2"></i>
+              </a>
             </li>
           </ul>
         </div>
@@ -62,19 +103,57 @@
       {% block content %}{% endblock content %}
     </main>
 
-    <footer>
+    <footer class="site-footer">
       <div class="container">
-        <p>© 2025 EnglishCenter. All rights reserved.</p>
-        <div class="social-links mt-3">
-          <a href="#" class="text-white mx-2"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" class="text-white mx-2"><i class="fab fa-twitter"></i></a>
-          <a href="#" class="text-white mx-2"><i class="fab fa-instagram"></i></a>
-          <a href="#" class="text-white mx-2"><i class="fab fa-youtube"></i></a>
+        <div class="footer-grid">
+          <div class="footer-column footer-brand">
+            <a class="footer-logo" href="{% url 'public:home' %}" hx-get="{% url 'public:home' %}" hx-target=".main-content" hx-push-url="true">EnglishCenter</a>
+            <p>Giải pháp học tiếng Anh trọn vẹn cho người Việt với lộ trình cá nhân hóa và đội ngũ giảng viên quốc tế.</p>
+            <div class="social-links">
+              <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+              <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            </div>
+          </div>
+          <div class="footer-column">
+            <h5>Khóa học</h5>
+            <ul>
+              <li><a href="#courses">IELTS Intensive</a></li>
+              <li><a href="#courses">Giao tiếp chuyên nghiệp</a></li>
+              <li><a href="#courses">Tiếng Anh doanh nghiệp</a></li>
+              <li><a href="#consultation">Lộ trình cá nhân</a></li>
+            </ul>
+          </div>
+          <div class="footer-column">
+            <h5>EnglishCenter</h5>
+            <ul>
+              <li><a href="#about">Về chúng tôi</a></li>
+              <li><a href="#testimonials">Học viên tiêu biểu</a></li>
+              <li><a href="#journey">Lộ trình học</a></li>
+              <li><a href="#consultation">Hợp tác đào tạo</a></li>
+            </ul>
+          </div>
+          <div class="footer-column">
+            <h5>Liên hệ</h5>
+            <ul class="footer-contact">
+              <li><i class="fas fa-phone"></i> <a href="tel:+842466800888">024 6680 0888</a></li>
+              <li><i class="fas fa-envelope"></i> <a href="mailto:hello@englishcenter.vn">hello@englishcenter.vn</a></li>
+              <li><i class="fas fa-location-dot"></i> 25 Lý Thường Kiệt, Hà Nội</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2025 EnglishCenter. Đồng hành cùng bạn trên hành trình làm chủ tiếng Anh.</span>
+          <div class="footer-policy">
+            <a href="#">Điều khoản</a>
+            <a href="#">Chính sách bảo mật</a>
+          </div>
         </div>
       </div>
     </footer>
 
-    <a class="back-to-top" href="#top">
+    <a class="back-to-top" href="#top" aria-label="Lên đầu trang">
       <i class="fas fa-chevron-up"></i>
     </a>
 
@@ -86,3 +165,5 @@
     {% block extra_js %}{% endblock extra_js %}
   </body>
 </html>
+
+

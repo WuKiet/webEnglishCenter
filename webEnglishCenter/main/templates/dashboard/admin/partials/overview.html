@@ -1,0 +1,134 @@
+<section>
+  <div class="admin-summary-grid">
+    <article class="admin-summary-card">
+      <div class="summary-label">Students</div>
+      <p class="summary-value">{{ stats.students|default:0 }}</p>
+      <span class="summary-trend{% if stats.student_trend < 0 %} negative{% endif %}">
+        <i class="fas {% if stats.student_trend < 0 %}fa-arrow-down{% else %}fa-arrow-up{% endif %}"></i>
+        {{ stats.student_trend|floatformat:1 }}% vs previous month
+      </span>
+    </article>
+    <article class="admin-summary-card">
+      <div class="summary-label">Active courses</div>
+      <p class="summary-value">{{ stats.courses_active|default:0 }}</p>
+      <span class="summary-trend">
+        <i class="fas fa-layer-group"></i>
+        {{ stats.courses_total|default:0 }} total courses
+      </span>
+    </article>
+    <article class="admin-summary-card">
+      <div class="summary-label">Monthly revenue</div>
+      <p class="summary-value">{{ stats.revenue_month|default:"0 d" }}</p>
+      <span class="summary-trend{% if stats.revenue_trend < 0 %} negative{% endif %}">
+        <i class="fas {% if stats.revenue_trend < 0 %}fa-arrow-down{% else %}fa-arrow-up{% endif %}"></i>
+        {{ stats.revenue_trend|floatformat:1 }}% vs previous month
+      </span>
+    </article>
+    <article class="admin-summary-card">
+      <div class="summary-label">Schedules this week</div>
+      <p class="summary-value">{{ stats.upcoming_schedules|default:0 }}</p>
+      <span class="summary-trend">
+        <i class="fas fa-calendar-week"></i>
+        {{ stats.classes_active|default:0 }} classes in progress
+      </span>
+    </article>
+  </div>
+
+  {% if monthly_registration %}
+    <div class="admin-card chart-card">
+      <div class="admin-card-header">
+        <div>
+          <h3 class="admin-card-title">
+            <i class="fas fa-chart-line"></i> Student registrations by month
+          </h3>
+          <p class="admin-card-subtitle">Rolling 12-month view of new student enrolments</p>
+        </div>
+      </div>
+      <canvas id="students-per-month-chart"></canvas>
+      {{ monthly_registration|json_script:"monthly-registration-data" }}
+    </div>
+  {% endif %}
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-bolt"></i> Recent activity
+        </h3>
+        <p class="admin-card-subtitle">Latest updates detected across the platform</p>
+      </div>
+      <span class="chip">Top five entries</span>
+    </div>
+    {% if recent_activities %}
+      <ul class="activity-timeline">
+        {% for item in recent_activities %}
+          <li class="activity-item">
+            <div class="activity-meta">{{ item.timestamp|date:"d/m/Y H:i" }} &middot; {{ item.category }}</div>
+            <div class="activity-title">{{ item.title }}</div>
+            <div class="activity-desc">{{ item.description }}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-infinity fa-lg"></i>
+        <div><strong>No updates yet.</strong><br />Activity history will appear as soon as events are recorded.</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-chart-pie"></i> Key metrics snapshot
+        </h3>
+        <p class="admin-card-subtitle">Operational indicators tracked for the center</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="financial-highlight">
+          <div class="financial-highlight-icon">
+            <i class="fas fa-sack-dollar"></i>
+          </div>
+          <div>
+            <h4>Revenue YTD</h4>
+            <p class="mb-1">{{ stats.revenue_year|default:"0 d" }}</p>
+            <span class="admin-pill success">
+              <i class="fas fa-chevron-up"></i> {{ stats.revenue_year_trend|floatformat:1 }}% YoY
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="financial-highlight">
+          <div class="financial-highlight-icon">
+            <i class="fas fa-users-viewfinder"></i>
+          </div>
+          <div>
+            <h4>Retention rate</h4>
+            <p class="mb-1">{{ stats.retention_rate|floatformat:1 }}%</p>
+            <span class="admin-pill neutral">
+              <i class="fas fa-arrows-rotate"></i> Auto-updated from enrolment data
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="financial-highlight">
+          <div class="financial-highlight-icon">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h4>Graduation rate</h4>
+            <p class="mb-1">{{ stats.graduation_rate|floatformat:1 }}%</p>
+            <span class="admin-pill warning">
+              <i class="fas fa-chart-line"></i> Target: 85%
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

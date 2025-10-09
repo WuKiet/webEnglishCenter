@@ -1,0 +1,54 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Tài liệu giảng dạy" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <h2>{% trans "Danh sách bài giảng" %}</h2>
+    <div class="row g-3">
+      {% for class_info in classes %}
+        <div class="col-12 col-xl-6">
+          <article class="course-card h-100">
+            <h3 class="h6 mb-2">{{ class_info.class.name }}</h3>
+            <ul class="list-clean mb-0">
+              {% for lesson in class_info.lessons|slice:":5" %}
+                <li class="d-flex justify-content-between align-items-center">
+                  <span>{{ lesson.title }}</span>
+                  <div class="text-muted small">
+                    {% if lesson.materials %}<i class="fas fa-file me-1 text-success"></i>{% endif %}
+                    {% if lesson.video_url %}<i class="fas fa-video me-1 text-primary"></i>{% endif %}
+                  </div>
+                </li>
+              {% empty %}
+                <li class="text-muted">{% trans "Chưa có bài giảng được tạo." %}</li>
+              {% endfor %}
+            </ul>
+          </article>
+        </div>
+      {% empty %}
+        <p class="text-muted">{% trans "Bạn chưa được phân công lớp học." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Hoạt động gần đây" %}</h2>
+    <ul class="resource-feed">
+      {% for item in resource_feed %}
+        <li>
+          <div>
+            <strong>{{ item.class_name }}</strong>
+            <div class="text-muted small">{{ item.lesson_title }}</div>
+          </div>
+          <span class="text-muted small">
+            {% if item.has_material %}<i class="fas fa-file me-1 text-success"></i>{% trans "Tài liệu" %}{% endif %}
+            {% if item.has_video %}<i class="fas fa-video ms-2 me-1 text-primary"></i>{% trans "Video" %}{% endif %}
+          </span>
+        </li>
+      {% empty %}
+        <li class="text-muted">{% trans "Chưa có hoạt động nào được ghi nhận." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% load i18n %}
+<div class="entity-summary mb-3">
+  <span class="entity-chip">
+    <i class="fas fa-user-shield me-1"></i>
+    {% blocktrans with total=total_count %}{{ total }} nhân sự tài chính{% endblocktrans %}
+  </span>
+  <span class="entity-chip success">
+    <i class="fas fa-user-check me-1"></i>
+    {% blocktrans with active=active_count|default:0 %}{{ active }} đang hoạt động{% endblocktrans %}
+  </span>
+  {% if permission_counts %}
+    {% for item in permission_counts %}
+      <span class="entity-chip neutral">
+        <i class="fas fa-layer-group me-1"></i>
+        {{ item.total }} {{ item.label|lower }}
+      </span>
+    {% endfor %}
+  {% endif %}
+</div>
+{% if finance_staff %}
+  <div class="table-responsive">
+    <table class="table admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% trans "Nhân viên" %}</th>
+          <th>{% trans "Liên hệ" %}</th>
+          <th>{% trans "Bộ phận" %}</th>
+          <th>{% trans "Quyền hạn" %}</th>
+          <th class="text-end">{% trans "Thao tác" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in finance_staff %}
+          <tr>
+            <td>
+              <strong>{{ member.full_name }}</strong><br />
+              <span class="text-muted small">{{ member.get_status_display }}</span>
+            </td>
+            <td class="small">
+              <div><i class="fas fa-envelope me-1 text-primary"></i> {{ member.email }}</div>
+              <div><i class="fas fa-phone me-1 text-primary"></i> {{ member.phone }}</div>
+            </td>
+            <td>{{ member.department|default:_("Chưa cập nhật") }}</td>
+            <td>
+              <span class="badge-soft">{{ member.get_permission_level_display }}</span>
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary me-1"
+                hx-get="{% url 'adminpanel:finance-staff-update' member.pk %}"
+                hx-target="#finance-section"
+                hx-swap="outerHTML"
+                hx-vals="{&quot;section&quot;: &quot;finance&quot;}"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                hx-get="{% url 'adminpanel:finance-staff-delete' member.pk %}"
+                hx-target="#admin-modal-content"
+                hx-swap="innerHTML"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_count and limit and total_count > limit %}
+    <p class="text-muted small mb-0">
+      {% blocktrans with limit=limit total=total_count %}
+        Hiển thị {{ limit }} nhân sự mới cập nhật trong tổng {{ total }}.
+      {% endblocktrans %}
+    </p>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-user-shield fa-lg"></i>
+    <div>
+      <strong>{% trans "Chưa có nhân viên tài chính" %}</strong><br />
+      {% trans "Thêm nhân sự để bắt đầu quản lý các nghiệp vụ thu chi." %}
+    </div>
+  </div>
+{% endif %}

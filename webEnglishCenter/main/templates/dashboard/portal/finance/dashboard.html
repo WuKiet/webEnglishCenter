@@ -1,0 +1,102 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Tổng quan tài chính" %}{% endblock %}
+
+{% block content %}
+  <section class="stat-grid mb-4">
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Doanh thu tháng" %}</span>
+      <span class="stat-value">{{ revenue_month|floatformat:0 }}₫</span>
+      <span class="stat-subtitle">{% trans "Đã thu trong tháng" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Lợi nhuận" %}</span>
+      <span class="stat-value">{{ net_income|floatformat:0 }}₫</span>
+      <span class="stat-subtitle">{% trans "Doanh thu - Chi phí" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Công nợ" %}</span>
+      <span class="stat-value">{{ outstanding_total|floatformat:0 }}₫</span>
+      <span class="stat-subtitle">{% trans "Thanh toán chưa hoàn tất" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Hóa đơn" %}</span>
+      <span class="stat-value">{{ payments_summary|length }}</span>
+      <span class="stat-subtitle">{% trans "Theo trạng thái" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Khóa học" %}</span>
+      <span class="stat-value">{{ course_revenue|length }}</span>
+      <span class="stat-subtitle">{% trans "Tạo nhiều doanh thu" %}</span>
+    </div>
+  </section>
+
+  <section class="finance-card mb-4">
+    <h3>{% trans "Báo cáo tổng hợp" %}</h3>
+    <p>{% trans "Theo dõi doanh thu, chi phí và công nợ theo thời gian thực để đưa ra quyết định chính xác." %}</p>
+  </section>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-xl-6">
+      <section class="portal-card h-100">
+        <h2>{% trans "Trạng thái thanh toán" %}</h2>
+        <ul class="list-clean">
+          {% for summary in payments_summary %}
+            <li class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">{{ summary.status|capfirst }}</span>
+              <div class="text-muted small">{{ summary.total_paid|floatformat:0 }}₫ · {{ summary.count }} {% trans "giao dịch" %}</div>
+            </li>
+          {% empty %}
+            <li class="text-muted">{% trans "Chưa có dữ liệu." %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="portal-card h-100">
+        <h2>{% trans "Khóa học tạo doanh thu cao" %}</h2>
+        <ul class="list-clean">
+          {% for course in course_revenue %}
+            <li class="d-flex justify-content-between align-items-center">
+              <span>{{ course.course__title }}</span>
+              <span class="badge-soft success">{{ course.total|floatformat:0 }}₫</span>
+            </li>
+          {% empty %}
+            <li class="text-muted">{% trans "Chưa có dữ liệu." %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="portal-card">
+    <h2>{% trans "Thanh toán gần đây" %}</h2>
+    <div class="table-responsive">
+      <table class="table table-portal align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Ngày" %}</th>
+            <th>{% trans "Học viên" %}</th>
+            <th>{% trans "Khóa học" %}</th>
+            <th>{% trans "Đã thu" %}</th>
+            <th>{% trans "Trạng thái" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in payments_recent %}
+            <tr>
+              <td>{{ payment.created_at|date:"d/m/Y" }}</td>
+              <td>{{ payment.student.full_name }}</td>
+              <td>{{ payment.course.title }}</td>
+              <td>{{ payment.amount_paid|floatformat:0 }}₫</td>
+              <td>{{ payment.get_status_display }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-muted">{% trans "Chưa có giao dịch nào." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

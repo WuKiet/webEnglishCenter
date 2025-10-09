@@ -1,0 +1,112 @@
+{% load i18n %}
+<div class="entity-summary mb-3">
+  <span class="entity-chip">
+    <i class="fas fa-users me-1"></i>
+    {% blocktrans with total=total_count %}{{ total }} học viên{% endblocktrans %}
+  </span>
+  <span class="entity-chip success">
+    <i class="fas fa-user-check me-1"></i>
+    {% blocktrans with active=active_count|default:0 %}{{ active }} đang học{% endblocktrans %}
+  </span>
+  <span class="entity-chip warning">
+    <i class="fas fa-hourglass-half me-1"></i>
+    {% blocktrans with pending=pending_count|default:0 %}{{ pending }} chờ xếp lớp{% endblocktrans %}
+  </span>
+</div>
+{% if students %}
+  <div class="table-responsive">
+    <table class="table admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% trans "Học viên" %}</th>
+          <th>{% trans "Liên hệ" %}</th>
+          <th>{% trans "Thông tin thêm" %}</th>
+          <th>{% trans "Lớp / Khóa học" %}</th>
+          <th>{% trans "Trạng thái" %}</th>
+          <th class="text-end">{% trans "Thao tác" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+          <tr>
+            <td>
+              <strong>{{ student.full_name }}</strong>
+              <div class="text-muted small mt-1">
+                <span class="badge-soft">{{ student.get_level_display }}</span>
+              </div>
+            </td>
+            <td class="small">
+              <div><i class="fas fa-envelope me-1 text-primary"></i> {{ student.email }}</div>
+              <div><i class="fas fa-phone me-1 text-primary"></i> {{ student.phone }}</div>
+            </td>
+            <td class="small">
+              {% if student.birth_date %}
+                <div><i class="fas fa-cake-candles me-1 text-primary"></i> {{ student.birth_date|date:"d/m/Y" }}</div>
+              {% endif %}
+              <div>
+                <i class="fas fa-location-dot me-1 text-primary"></i>
+                {{ student.address|default:_("Chưa cập nhật") }}
+              </div>
+              {% if student.notes %}
+                <div class="text-muted mt-1">
+                  <i class="fas fa-note-sticky me-1"></i>{{ student.notes|truncatechars:70 }}
+                </div>
+              {% endif %}
+            </td>
+            <td class="small">
+              {% if student.current_class %}
+                <div class="fw-semibold">{{ student.current_class.name }}</div>
+              {% else %}
+                <span class="text-muted">{% trans "Chưa phân lớp" %}</span>
+              {% endif %}
+              <div class="text-muted small mt-1">
+                <i class="fas fa-layer-group me-1"></i>
+                {% blocktrans with count=student.courses.all|length %}{{ count }} khóa học{% endblocktrans %}
+              </div>
+            </td>
+            <td>
+              <span class="status-pill status-{{ student.status|lower }}">
+                {{ student.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary me-1"
+                hx-get="{% url 'adminpanel:student-update' student.pk %}"
+                hx-target="#student-form-panel"
+                hx-swap="outerHTML"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                hx-get="{% url 'adminpanel:student-delete' student.pk %}"
+                hx-target="#admin-modal-content"
+                hx-swap="innerHTML"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_count and limit and total_count > limit %}
+    <p class="text-muted small mb-0">
+      {% blocktrans with limit=limit total=total_count %}
+        Hiển thị {{ limit }} bản ghi gần nhất trên tổng {{ total }} học viên.
+      {% endblocktrans %}
+    </p>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-user-circle fa-lg"></i>
+    <div>
+      <strong>{% trans "Chưa có học viên" %}</strong><br />
+      {% trans "Vui lòng thêm học viên mới để bắt đầu theo dõi." %}
+    </div>
+  </div>
+{% endif %}

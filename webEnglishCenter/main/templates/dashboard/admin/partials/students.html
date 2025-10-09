@@ -1,0 +1,193 @@
+﻿<section id="students-section" class="students-section">
+  <div class="admin-card" data-admin-animate>
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-users"></i> Quản lý học viên
+        </h3>
+        <p class="admin-card-subtitle">
+          Theo dõi nhanh tình trạng và chất lượng học viên đang theo học tại trung tâm.
+        </p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          hx-get="{% url 'adminpanel:student-create' %}"
+          hx-target="#students-section"
+          hx-swap="outerHTML"
+          hx-vals="{&quot;section&quot;: &quot;students&quot;}"
+        >
+          <i class="fas fa-user-plus"></i>
+          Thêm học viên
+        </button>
+        <a class="btn btn-soft-secondary" href="{% url 'dashboard:students:list' %}">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+          Mở danh sách chi tiết
+        </a>
+      </div>
+    </div>
+    <div class="admin-summary-grid">
+      <article class="admin-summary-card">
+        <div class="summary-label">Tổng số học viên</div>
+        <p class="summary-value">{{ student_stats.total|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-person-chalkboard"></i>
+          {{ student_stats.active|default:0 }} đang tham gia
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Đã hoàn thành</div>
+        <p class="summary-value">{{ student_stats.completed|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-trophy"></i>
+          Tỷ lệ tốt nghiệp {{ student_stats.completion_rate|floatformat:1 }}%
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Chờ xếp lớp</div>
+        <p class="summary-value">{{ student_stats.pending|default:0 }}</p>
+        <span class="summary-trend negative">
+          <i class="fas fa-clock"></i>
+          Ưu tiên xử lý trong tuần
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Cần tư vấn</div>
+        <p class="summary-value">{{ student_stats.consulting|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-headset"></i>
+          Liên hệ hỗ trợ kịp thời
+        </span>
+      </article>
+    </div>
+  </div>
+
+  <div id="student-form-panel" class="admin-form-panel" data-admin-animate>
+    <div class="admin-form-placeholder">
+      <div class="admin-form-placeholder-icon">
+        <i class="fas fa-clipboard-user"></i>
+      </div>
+      <div>
+        <strong>Bắt đầu quản lý học viên</strong>
+        <p class="text-muted mb-0">
+          Chọn “Thêm học viên” hoặc biểu tượng chỉnh sửa trong danh sách để mở biểu mẫu chi tiết.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card" data-admin-animate>
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-list-check"></i> Danh sách nhanh
+        </h3>
+        <p class="admin-card-subtitle">
+          Thêm, chỉnh sửa và xóa học viên trực tiếp bằng HTMX mà không cần tải lại trang.
+        </p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-soft-secondary"
+          hx-get="{% url 'adminpanel:student-list' %}"
+          hx-target="#students-htmx-list"
+          hx-swap="innerHTML"
+        >
+          <i class="fas fa-rotate"></i>
+          Tải lại
+        </button>
+      </div>
+    </div>
+    <div
+      id="students-htmx-list"
+      class="admin-entity-table"
+      hx-get="{% url 'adminpanel:student-list' %}"
+      hx-trigger="load, refresh-students from:body"
+      hx-target="this"
+      hx-swap="innerHTML"
+    >
+      <div class="entity-placeholder">
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card" data-admin-animate>
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-ranking-star"></i> Học viên nổi bật
+        </h3>
+        <p class="admin-card-subtitle">
+          Những học viên có tiến bộ vượt trội trong tuần vừa qua.
+        </p>
+      </div>
+    </div>
+    {% if top_students %}
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr>
+              <th>Học viên</th>
+              <th>Khóa học</th>
+              <th>Lớp hiện tại</th>
+              <th>Tiến độ</th>
+              <th>Liên hệ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in top_students %}
+              <tr>
+                <td>
+                  <strong>{{ student.full_name }}</strong><br />
+                  <span class="text-muted small">{{ student.level }}</span>
+                </td>
+                <td>{{ student.featured_course }}</td>
+                <td>{{ student.current_class|default:"Chưa có lớp" }}</td>
+                <td>
+                  <span class="admin-pill success">
+                    <i class="fas fa-sparkles"></i>
+                    {{ student.progress|floatformat:0 }}%
+                  </span>
+                </td>
+                <td>
+                  <div class="small">
+                    <i class="fas fa-envelope me-1"></i> {{ student.email }}<br />
+                    <i class="fas fa-phone me-1"></i> {{ student.phone }}
+                  </div>
+                </td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-soft-secondary"
+                    hx-get="{% url 'adminpanel:student-update' student.id %}"
+                    hx-target="#student-form-panel"
+                    hx-swap="outerHTML"
+                  >
+                    <i class="fas fa-pen"></i>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-chart-line fa-lg"></i>
+        <div>
+          <strong>Chưa có dữ liệu nổi bật.</strong><br />
+          Cập nhật tiến độ học tập để danh sách này được làm mới.
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+
+

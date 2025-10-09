@@ -1,0 +1,132 @@
+<section id="courses-section" class="courses-section">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-layer-group"></i> Danh mục khóa học
+        </h3>
+        <p class="admin-card-subtitle">Phân tích trạng thái khóa học và xu hướng tuyển sinh</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          hx-get="{% url 'adminpanel:course-create' %}"
+          hx-target="#courses-section"
+          hx-swap="outerHTML"
+          hx-vals="{&quot;section&quot;: &quot;courses&quot;}"
+        >
+          <i class="fas fa-plus-circle"></i>
+          Thêm khóa học
+        </button>
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-wand-magic-sparkles"></i>
+          Gợi ý chương trình
+        </a>
+      </div>
+    </div>
+    <div class="admin-summary-grid">
+      <article class="admin-summary-card">
+        <div class="summary-label">Tổng khóa học</div>
+        <p class="summary-value">{{ course_stats.total|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-circle-check"></i> {{ course_stats.active|default:0 }} đang mở
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Ra mắt gần đây</div>
+        <p class="summary-value">{{ course_stats.new_courses|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-sun"></i> Trong 90 ngày qua
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Học phí trung bình</div>
+        <p class="summary-value">{{ course_stats.avg_price|default:"0 đ" }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-coins"></i> Cao nhất {{ course_stats.max_price|default:"0 đ" }}
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Tổng lượt đăng ký</div>
+        <p class="summary-value">{{ course_stats.enrollments|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-people-group"></i> Trung bình {{ course_stats.avg_students|floatformat:1 }}/khóa
+        </span>
+      </article>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-table-list"></i> Danh sách khóa học
+        </h3>
+        <p class="admin-card-subtitle">Quản lý chương trình giảng dạy và học phí ngay tại đây</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          hx-get="{% url 'adminpanel:course-list' %}"
+          hx-target="#courses-htmx-list"
+          hx-swap="innerHTML"
+        >
+          <i class="fas fa-rotate"></i>
+          Tải lại
+        </button>
+      </div>
+    </div>
+    <div
+      id="courses-htmx-list"
+      class="admin-entity-table"
+      hx-get="{% url 'adminpanel:course-list' %}"
+      hx-trigger="load, refresh-courses from:body"
+      hx-target="this"
+      hx-swap="innerHTML"
+    >
+      <div class="entity-placeholder">
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-grid-2"></i> Khóa học nổi bật
+        </h3>
+        <p class="admin-card-subtitle">Những chương trình thu hút học viên nhiều nhất hiện tại</p>
+      </div>
+    </div>
+    {% if featured_courses %}
+      <div class="row g-3">
+        {% for course in featured_courses %}
+          <div class="col-xl-4 col-md-6">
+            <article class="admin-card">
+              <h4 class="h5 mb-1">{{ course.title }}</h4>
+              <p class="text-muted small mb-3">{{ course.level_display }}</p>
+              <p class="mb-3">{{ course.short_description }}</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="admin-pill success">
+                  <i class="fas fa-users"></i>
+                  {{ course.enrolled }} học viên
+                </span>
+                <span class="fw-semibold text-primary">{{ course.price_display }}</span>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-book-open fa-lg"></i>
+        <div><strong>Chưa có khóa học nào.</strong><br />Hãy xây dựng chương trình đầu tiên để bắt đầu tuyển sinh.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>

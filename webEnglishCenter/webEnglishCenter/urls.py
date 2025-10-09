@@ -22,6 +22,11 @@ urlpatterns = [
         ),
         name="account_reset_password",
     ),
+    path(
+        "accounts/password/change/",
+        account_views.PasswordChangeView.as_view(),
+        name="account_change_password",
+    ),
     # 👉 Chỉ một dòng này để kéo toàn bộ 5 khu
     path("", include("main.urls")),
     # Phần còn lại của allauth

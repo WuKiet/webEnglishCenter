@@ -1,0 +1,91 @@
+<section>
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-wave-square"></i> Operational activity
+        </h3>
+        <p class="admin-card-subtitle">Full timeline of system events and manual updates</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          hx-get="{% url 'adminpanel:section' 'activities' %}?scope=week"
+          hx-target="#admin-content"
+          hx-swap="innerHTML"
+          hx-indicator="#global-dashboard-indicator"
+          hx-vals='{"section": "activities"}'
+        >
+          <i class="fas fa-calendar-week"></i>
+          Past 7 days
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          hx-get="{% url 'adminpanel:section' 'activities' %}?scope=month"
+          hx-target="#admin-content"
+          hx-swap="innerHTML"
+          hx-indicator="#global-dashboard-indicator"
+          hx-vals='{"section": "activities"}'
+        >
+          <i class="fas fa-calendar-alt"></i>
+          Past 30 days
+        </button>
+      </div>
+    </div>
+    {% if detailed_activities %}
+      <ul class="activity-timeline">
+        {% for item in detailed_activities %}
+          <li class="activity-item">
+            <div class="activity-meta">{{ item.timestamp|date:"d/m/Y &middot; H:i" }} &middot; {{ item.category }}</div>
+            <div class="activity-title">{{ item.title }}</div>
+            <div class="activity-desc">{{ item.description }}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-heartbeat fa-lg"></i>
+        <div><strong>No recorded activity.</strong><br />Choose a wider range or wait for the next event.</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-bell"></i> Upcoming reminders
+        </h3>
+        <p class="admin-card-subtitle">Automatic grouping of the team's upcoming tasks</p>
+      </div>
+    </div>
+    {% if upcoming_events %}
+      <div class="schedule-grid">
+        {% for item in upcoming_events %}
+          <article class="schedule-card">
+            <div class="time">
+              <i class="fas fa-calendar-day me-1"></i>
+              {{ item.date|date:"d/m" }} &middot; {{ item.time }}
+            </div>
+            <div class="class-name">{{ item.title }}</div>
+            <div class="meta">
+              <i class="fas fa-user-tie me-1"></i>
+              {{ item.owner }}
+            </div>
+            <div class="meta">
+              <i class="fas fa-location-dot me-1"></i>
+              {{ item.location }}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-calendar-check fa-lg"></i>
+        <div><strong>No upcoming events.</strong><br />Create a new reminder to notify the team.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>

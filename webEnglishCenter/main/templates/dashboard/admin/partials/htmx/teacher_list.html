@@ -1,0 +1,86 @@
+{% load i18n %}
+<div class="entity-summary mb-3">
+  <span class="entity-chip">
+    <i class="fas fa-chalkboard-teacher me-1"></i>
+    {% blocktrans with total=total_count %}{{ total }} giảng viên{% endblocktrans %}
+  </span>
+  <span class="entity-chip success">
+    <i class="fas fa-person-chalkboard me-1"></i>
+    {% blocktrans with active=active_count|default:0 %}{{ active }} đang giảng dạy{% endblocktrans %}
+  </span>
+  <span class="entity-chip neutral">
+    <i class="fas fa-mug-hot me-1"></i>
+    {% blocktrans with inactive=inactive_count|default:0 %}{{ inactive }} tạm nghỉ{% endblocktrans %}
+  </span>
+</div>
+{% if teachers %}
+  <div class="table-responsive">
+    <table class="table admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% trans "Giảng viên" %}</th>
+          <th>{% trans "Liên hệ" %}</th>
+          <th>{% trans "Chuyên môn" %}</th>
+          <th>{% trans "Lớp phụ trách" %}</th>
+          <th class="text-end">{% trans "Thao tác" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for teacher in teachers %}
+          <tr>
+            <td>
+              <strong>{{ teacher.full_name }}</strong><br />
+              <span class="text-muted small">{{ teacher.get_status_display }}</span>
+            </td>
+            <td class="small">
+              <div><i class="fas fa-envelope me-1 text-primary"></i> {{ teacher.email }}</div>
+              <div><i class="fas fa-phone me-1 text-primary"></i> {{ teacher.phone }}</div>
+            </td>
+            <td>{{ teacher.specialization|default:_("Đang cập nhật") }}</td>
+            <td>
+              <span class="badge-soft">
+                {{ teacher.classes_teaching.count }}
+              </span>
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary me-1"
+                hx-get="{% url 'adminpanel:teacher-update' teacher.pk %}"
+                hx-target="#teachers-section"
+                hx-swap="outerHTML"
+                hx-vals="{&quot;section&quot;: &quot;teachers&quot;}"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                hx-get="{% url 'adminpanel:teacher-delete' teacher.pk %}"
+                hx-target="#admin-modal-content"
+                hx-swap="innerHTML"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_count and limit and total_count > limit %}
+    <p class="text-muted small mb-0">
+      {% blocktrans with limit=limit total=total_count %}
+        Hiển thị {{ limit }} giảng viên mới cập nhật trong tổng {{ total }}.
+      {% endblocktrans %}
+    </p>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-person-chalkboard fa-lg"></i>
+    <div>
+      <strong>{% trans "Chưa có giảng viên" %}</strong><br />
+      {% trans "Hãy mời giảng viên đầu tiên để bắt đầu lên lịch giảng dạy." %}
+    </div>
+  </div>
+{% endif %}

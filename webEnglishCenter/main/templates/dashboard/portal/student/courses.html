@@ -1,0 +1,104 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Khóa học của tôi" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>{% trans "Khóa học trực tuyến" %}</h2>
+      <span class="flashcard-pill"><i class="fas fa-graduation-cap"></i> {{ course_cards|length }} {% trans "khóa học" %}</span>
+    </div>
+    <div class="row g-3">
+      {% for course in course_cards %}
+        <div class="col-12 col-lg-6">
+          <article class="course-card h-100">
+            <header class="mb-2">
+              <h3 class="h5 mb-1">{{ course.course_title }}</h3>
+              <div class="text-muted small">{{ course.level_display }}{% if course.class_name %} · {{ course.class_name }}{% endif %}</div>
+            </header>
+            <p class="text-muted mb-2">{% blocktrans %}Tiến độ hiện tại: {{ course.progress }}%{% endblocktrans %}</p>
+            <div class="progress-line mb-3"><span style="width: {{ course.progress }}%"></span></div>
+            <ul class="list-clean mb-3">
+              {% for lesson in course.lessons|slice:":4" %}
+                <li class="d-flex justify-content-between align-items-center">
+                  <span>{{ lesson.title }}</span>
+                  <span class="text-muted small">{% trans "Bài" %} {{ forloop.counter }}</span>
+                </li>
+              {% empty %}
+                <li class="text-muted">{% trans "Danh sách bài học sẽ hiển thị khi khóa học bắt đầu." %}</li>
+              {% endfor %}
+            </ul>
+            {% if course.next_session %}
+              <div class="d-flex justify-content-between align-items-center text-muted small">
+                <span><i class="fas fa-calendar me-1"></i>{{ course.next_session.date|date:"d/m/Y" }}</span>
+                <span><i class="fas fa-clock me-1"></i>{{ course.next_session.start_time|time:"H:i" }}</span>
+              </div>
+            {% endif %}
+          </article>
+        </div>
+      {% empty %}
+        <p class="text-muted">{% trans "Bạn chưa tham gia khóa học nào." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-card mb-4">
+    <h2>{% trans "Flashcards từ vựng" %}</h2>
+    <div class="row g-3">
+      {% for flashcard in flashcard_sets %}
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="skill-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">{{ flashcard.title }}</span>
+              <i class="fas fa-bolt text-warning"></i>
+            </div>
+            <p class="text-muted mb-2">{% blocktrans %}Cấp độ {{ flashcard.level }}{% endblocktrans %}</p>
+            <span class="badge-soft">{{ flashcard.estimated_words }} {% trans "từ vựng" %}</span>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted">{% trans "Hệ thống sẽ tự động gợi ý bộ flashcards khi bạn bắt đầu khóa học." %}</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Luyện tập & bài tập" %}</h2>
+    <p class="text-muted">{% trans "Theo dõi bài tập được giao và hoàn thành đúng hạn để giữ vững tiến độ." %}</p>
+    <div class="table-responsive">
+      <table class="table table-portal align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Bài tập" %}</th>
+            <th>{% trans "Lớp" %}</th>
+            <th>{% trans "Hạn nộp" %}</th>
+            <th>{% trans "Trạng thái" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for assignment in assignments %}
+            <tr>
+              <td>{{ assignment.title }}</td>
+              <td>{{ assignment.class_name }}</td>
+              <td>{{ assignment.due_date|date:"d/m/Y H:i" }}</td>
+              <td>
+                {% if assignment.status == "overdue" %}
+                  <span class="badge-soft danger">{% trans "Quá hạn" %}</span>
+                {% elif assignment.status == "due_soon" %}
+                  <span class="badge-soft warning">{% trans "Sắp đến hạn" %}</span>
+                {% else %}
+                  <span class="badge-soft success">{% trans "Đang mở" %}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="text-muted">{% trans "Bạn chưa có bài tập nào." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

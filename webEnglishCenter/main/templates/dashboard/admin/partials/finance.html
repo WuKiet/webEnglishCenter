@@ -1,0 +1,103 @@
+<section>
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-chart-column"></i> Financial overview
+        </h3>
+        <p class="admin-card-subtitle">Cashflow, expenses, and outstanding balances at a glance</p>
+      </div>
+      <div class="admin-actions">
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-filter"></i>
+          Filter by month
+        </a>
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-file-export"></i>
+          Export report
+        </a>
+      </div>
+    </div>
+    <div class="admin-summary-grid">
+      <article class="admin-summary-card">
+        <div class="summary-label">Income (month)</div>
+        <p class="summary-value">{{ finance_summary.income_month|default:"0 d" }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-arrow-trend-up"></i>
+          {{ finance_summary.income_trend|floatformat:1 }}% vs previous period
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Expenses (month)</div>
+        <p class="summary-value">{{ finance_summary.expense_month|default:"0 d" }}</p>
+        <span class="summary-trend negative">
+          <i class="fas fa-wallet"></i>
+          {{ finance_summary.expense_trend|floatformat:1 }}% vs previous period
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Net income</div>
+        <p class="summary-value">{{ finance_summary.net_income|default:"0 d" }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-equals"></i>
+          Margin {{ finance_summary.margin|floatformat:1 }}%
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Outstanding</div>
+        <p class="summary-value">{{ finance_summary.outstanding|default:"0 d" }}</p>
+        <span class="summary-trend warning">
+          <i class="fas fa-triangle-exclamation"></i>
+          Follow up with students
+        </span>
+      </article>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-receipt"></i> Recent transactions
+        </h3>
+        <p class="admin-card-subtitle">Five latest incoming and outgoing amounts</p>
+      </div>
+    </div>
+    {% if recent_payments %}
+      <div class="table-responsive">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Method</th>
+              <th>Subject</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for payment in recent_payments %}
+              <tr>
+                <td>{{ payment.created_at|date:"d/m/Y H:i" }}</td>
+                <td>{{ payment.type_label }}</td>
+                <td>{{ payment.subject }}</td>
+                <td>{{ payment.amount_display }}</td>
+                <td>
+                  <span class="admin-pill {% if payment.status == 'paid' %}success{% elif payment.status == 'pending' %}warning{% else %}neutral{% endif %}">
+                    <i class="fas fa-circle"></i>
+                    {{ payment.status_label }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-credit-card-blank fa-lg"></i>
+        <div><strong>No transactions.</strong><br />Payments will appear here once recorded.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>

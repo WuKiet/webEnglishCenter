@@ -1,0 +1,136 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Bảng quản trị{% endblock title %}
+
+{% block layout %}
+  <div class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="admin-brand-badge">EC</div>
+      <h1>EnglishCenter Admin</h1>
+    </div>
+    <div class="admin-nav">
+      {% for section in admin_sections %}
+        <button
+          type="button"
+          class="admin-nav-button"
+          data-section="{{ section.slug }}"
+          data-title="{{ section.title }}"
+          data-badge="{{ section.label }}"
+          hx-get="{% url 'adminpanel:section' section.slug %}"
+          hx-target="#admin-content"
+          hx-swap="innerHTML"
+          hx-indicator="#global-dashboard-indicator"
+          hx-vals='{"section": "{{ section.slug }}"}'
+        >
+          <span class="admin-nav-icon">{{ section.icon|safe }}</span>
+          <span>{{ section.label }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+  <main
+    class="admin-main"
+    id="admin-main"
+    data-admin-section="{{ current_section }}"
+  >
+    <header class="admin-header">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div>
+          <h2 id="admin-section-title">{{ current_title }}</h2>
+          <span class="badge text-uppercase" id="admin-section-badge">{{ current_section_label }}</span>
+        </div>
+      </div>
+      <div class="admin-toolbar">
+        <div class="admin-toolbar-meta" aria-live="polite">
+          <div class="admin-clock" id="adminLiveClock">--:--</div>
+          <span class="admin-clock-label text-muted">Giờ hệ thống</span>
+        </div>
+        <div class="admin-toolbar-actions">
+          <button
+            type="button"
+            class="btn btn-soft-secondary admin-theme-toggle"
+            id="adminThemeToggle"
+            aria-label="Đổi giao diện sáng/tối"
+            data-theme-preference="light"
+          >
+            <i class="fas fa-moon"></i>
+            <span class="admin-theme-toggle__label">Tối</span>
+          </button>
+          <div class="admin-actions">
+            <a class="btn btn-soft-primary" href="{% url 'dashboard:students:list' %}">
+              <i class="fas fa-graduation-cap"></i>
+              Học viên
+            </a>
+            <a class="btn btn-soft-primary" href="{% url 'dashboard:teachers:list' %}">
+              <i class="fas fa-chalkboard-teacher"></i>
+              Giảng viên
+            </a>
+            <a class="btn btn-primary" href="#" data-bs-toggle="offcanvas" data-bs-target="#adminShortcuts">
+              <i class="fas fa-sliders-h"></i>
+              Tác vụ nhanh
+            </a>
+          </div>
+          <div class="dropdown admin-user-dropdown">
+            <button
+              class="btn btn-outline-secondary dropdown-toggle"
+              type="button"
+              id="adminUserMenu"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="fas fa-user-circle me-2"></i>
+              {{ request.user.get_full_name|default:request.user.username }}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow-sm admin-dropdown-menu" aria-labelledby="adminUserMenu">
+              <a class="dropdown-item" href="{% url 'account_change_password' %}">
+                <i class="fas fa-key me-2 text-primary"></i> Đổi mật khẩu
+              </a>
+              <form method="post" action="{% url 'account_logout' %}" class="dropdown-item-form">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item text-danger">
+                  <i class="fas fa-right-from-bracket me-2"></i> Đăng xuất
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="admin-content" hx-target="this" hx-swap="innerHTML">
+      {% include initial_partial %}
+    </section>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="adminShortcuts" aria-labelledby="adminShortcutsLabel">
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="adminShortcutsLabel">Lối tắt quản trị</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+      </div>
+      <div class="offcanvas-body">
+        <div class="list-group list-group-flush">
+          <a class="list-group-item list-group-item-action" href="{% url 'dashboard:students:create' %}">
+            <i class="fas fa-user-plus me-2 text-primary"></i> Thêm học viên mới
+          </a>
+          <a class="list-group-item list-group-item-action" href="{% url 'dashboard:teachers:create' %}">
+            <i class="fas fa-user-tie me-2 text-primary"></i> Mời giảng viên
+          </a>
+          <a class="list-group-item list-group-item-action" href="#">
+            <i class="fas fa-file-circle-plus me-2 text-primary"></i> Xuất báo cáo tài chính
+          </a>
+          <a class="list-group-item list-group-item-action" href="#">
+            <i class="fas fa-layer-group me-2 text-primary"></i> Tạo khóa học nhanh
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+{% endblock layout %}
+
+{% block extra_js %}
+  <script>
+    document.body.dataset.adminSection = "{{ current_section }}";
+  </script>
+{% endblock extra_js %}

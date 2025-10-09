@@ -1,0 +1,63 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Bài kiểm tra" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <h2>{% trans "Bài kiểm tra sắp diễn ra" %}</h2>
+    <div class="table-responsive">
+      <table class="table table-portal align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Ngày" %}</th>
+            <th>{% trans "Bài kiểm tra" %}</th>
+            <th>{% trans "Lớp" %}</th>
+            <th>{% trans "Thời lượng" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exam in upcoming_exams %}
+            <tr>
+              <td>{{ exam.exam_date|date:"d/m/Y H:i" }}</td>
+              <td>{{ exam.title }}</td>
+              <td>{{ exam.class_name }}</td>
+              <td>{{ exam.duration }} {% trans "phút" %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">{% trans "Bạn chưa có bài kiểm tra nào sắp tới." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Bài kiểm tra đã hoàn thành" %}</h2>
+    <p class="text-muted">{% trans "Hệ thống sẽ lưu trữ lịch sử bài kiểm tra và điểm số khi bạn hoàn thành." %}</p>
+    <div class="table-responsive">
+      <table class="table table-portal align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Ngày" %}</th>
+            <th>{% trans "Bài kiểm tra" %}</th>
+            <th>{% trans "Lớp" %}</th>
+            <th>{% trans "Điểm số" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exam in past_exams %}
+            <tr>
+              <td>{{ exam.exam_date|date:"d/m/Y" }}</td>
+              <td>{{ exam.title }}</td>
+              <td>{{ exam.class_name }}</td>
+              <td class="text-muted">{% trans "Đang cập nhật" %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">{% trans "Chưa có bài kiểm tra nào được lưu." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

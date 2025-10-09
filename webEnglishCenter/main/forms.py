@@ -11,7 +11,30 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from phonenumbers import NumberParseException, PhoneNumberFormat
 
-from .models import FinancialManager, Student, Teacher
+from .models import Class, Course, FinancialManager, Student, Teacher
+
+
+def _normalize_decimal_value(value: Any) -> Decimal:
+    if value in (None, ""):
+        return Decimal("0")
+    if isinstance(value, Decimal):
+        return value
+    raw = str(value)
+    normalized = (
+        raw.replace("\u20ab", "")
+        .replace("₫", "")
+        .replace("VND", "")
+        .replace(",", "")
+        .replace(".", "")
+        .replace(" ", "")
+        .strip()
+    )
+    if not normalized:
+        return Decimal("0")
+    try:
+        return Decimal(normalized)
+    except InvalidOperation as exc:
+        raise ValidationError(_("Enter a valid amount.")) from exc
 
 
 @runtime_checkable
@@ -23,6 +46,30 @@ class _ModelFormLike(Protocol):
     fields: dict[str, forms.Field]
 
     def add_prefix(self, field_name: str) -> str: ...
+
+
+class StyledModelForm(forms.ModelForm):
+    """Apply consistent Bootstrap styling to widgets."""
+
+    widget_css_map = {
+        forms.CheckboxInput: "form-check-input",
+        forms.CheckboxSelectMultiple: "form-check-input",
+        forms.RadioSelect: "form-check-input",
+        forms.Select: "form-select",
+        forms.SelectMultiple: "form-select",
+    }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            widget = field.widget
+            css_class = "form-control"
+            for widget_type, mapped in self.widget_css_map.items():
+                if isinstance(widget, widget_type):
+                    css_class = mapped
+                    break
+            existing = widget.attrs.get("class", "")
+            widget.attrs["class"] = f"{existing} {css_class}".strip()
 
 
 class PhoneNormalizationMixin:
@@ -156,18 +203,19 @@ class BasePersonForm(PhoneNormalizationMixin, FlatpickrDateMixin, forms.ModelFor
 class StudentForm(BasePersonForm):
     class Meta:
         model = Student
-        fields = [
-            "full_name",
-            "gender",
-            "birth_date",
-            "address",
-            "email",
-            "phone",
-            "level",
-            "status",
-            "current_class",
-            "notes",
+        fields = "__all__"
+        exclude = [
+            "user",
+            "first_name",
+            "last_name",
+            "courses",
+            "created_at",
+            "updated_at",
         ]
+        widgets = {
+            "notes": forms.Textarea(attrs={"rows": 3}),
+            "address": forms.Textarea(attrs={"rows": 2}),
+        }
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -180,20 +228,18 @@ class StudentForm(BasePersonForm):
 class TeacherForm(BasePersonForm):
     class Meta:
         model = Teacher
-        fields = [
-            "full_name",
-            "gender",
-            "birth_date",
-            "email",
-            "phone",
-            "bio",
-            "avatar",
-            "specialization",
-            "start_date",
-            "address",
-            "salary",
-            "status",
+        fields = "__all__"
+        exclude = [
+            "user",
+            "first_name",
+            "last_name",
+            "created_at",
+            "updated_at",
         ]
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 4}),
+            "address": forms.Textarea(attrs={"rows": 2}),
+        }
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -216,51 +262,45 @@ class TeacherForm(BasePersonForm):
         return self._clean_flatpickr_date("start_date")
 
     def clean_salary(self) -> Decimal:
-        value = self.cleaned_data.get("salary")
-        if value in (None, ""):
-            return Decimal("0")
-        if isinstance(value, Decimal):
-            return value
-        raw = str(value)
-        normalized = (
-            raw.replace("\u20ab", "")
-            .replace("VND", "")
-            .replace(",", "")
-            .replace(".", "")
-            .replace(" ", "")
-            .strip()
-        )
-        if not normalized:
-            return Decimal("0")
-        try:
-            return Decimal(normalized)
-        except InvalidOperation as exc:
-            raise ValidationError(_("Enter a valid amount.")) from exc
+        return _normalize_decimal_value(self.cleaned_data.get("salary"))
+
+    def clean_approval_limit(self) -> Decimal:
+        return _normalize_decimal_value(self.cleaned_data.get("approval_limit"))
+
+    def clean_salary(self) -> Decimal:
+        return _normalize_decimal_value(self.cleaned_data.get("salary"))
 
 
 class FinancialManagerForm(BasePersonForm):
     class Meta:
         model = FinancialManager
-        fields = [
-            "full_name",
-            "gender",
-            "birth_date",
-            "email",
-            "phone",
-            "bio",
-            "avatar",
-            "permission_level",
-            "department",
-            "salary",
-            "status",
-            "start_date",
-            "address",
+        fields = "__all__"
+        exclude = [
+            "user",
+            "first_name",
+            "last_name",
+            "created_at",
+            "updated_at",
         ]
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 4}),
+            "address": forms.Textarea(attrs={"rows": 2}),
+        }
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._configure_flatpickr_field("birth_date")
         self._configure_flatpickr_field("start_date")
+        for field_name in ("salary", "approval_limit"):
+            if field_name in self.fields:
+                widget = self.fields[field_name].widget
+                widget.attrs.update(
+                    {
+                        "class": f"{widget.attrs.get('class', '')} form-control currency-input".strip(),
+                        "inputmode": "decimal",
+                        "placeholder": "0",
+                    }
+                )
 
     def clean_birth_date(self) -> date | None:
         return self._clean_flatpickr_date("birth_date")
@@ -286,3 +326,71 @@ class StudentImportForm(forms.Form):
             )
         uploaded.seek(0)
         return uploaded
+
+
+class CourseForm(StyledModelForm):
+    class Meta:
+        model = Course
+        fields = ["title", "description", "level", "price", "is_active"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["price"].widget.attrs.setdefault("inputmode", "decimal")
+        self.fields["price"].widget.attrs.setdefault("placeholder", "0")
+
+
+class ClassForm(FlatpickrDateMixin, StyledModelForm):
+    days_of_week = forms.MultipleChoiceField(
+        choices=[(str(choice[0]), choice[1]) for choice in Class.DAYS_OF_WEEK],
+        widget=forms.CheckboxSelectMultiple,
+        label=_("Days of week"),
+        help_text=_("Select the days this class meets."),
+    )
+
+    class Meta:
+        model = Class
+        fields = [
+            "course",
+            "teacher",
+            "name",
+            "start_date",
+            "end_date",
+            "days_of_week",
+            "start_time",
+            "end_time",
+            "room",
+            "location",
+            "max_students",
+            "status",
+            "notes",
+        ]
+        widgets = {
+            "start_time": forms.TimeInput(attrs={"type": "time"}),
+            "end_time": forms.TimeInput(attrs={"type": "time"}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+            "location": forms.Textarea(attrs={"rows": 2}),
+        }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._configure_flatpickr_field("start_date")
+        self._configure_flatpickr_field("end_date")
+        days_field = self.fields["days_of_week"]
+        classes = days_field.widget.attrs.get("class", "")
+        days_field.widget.attrs["class"] = f"{classes} days-of-week-options".strip()
+        if self.instance.pk and self.instance.days_of_week:
+            self.initial["days_of_week"] = [str(value) for value in self.instance.days_of_week]
+
+    def clean_start_date(self) -> date | None:
+        return self._clean_flatpickr_date("start_date")
+
+    def clean_end_date(self) -> date | None:
+        return self._clean_flatpickr_date("end_date")
+
+    def clean_days_of_week(self) -> list[int]:
+        choices = self.cleaned_data.get("days_of_week") or []
+        return [int(value) for value in choices]

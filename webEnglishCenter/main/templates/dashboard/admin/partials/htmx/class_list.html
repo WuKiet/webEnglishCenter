@@ -1,0 +1,96 @@
+{% load i18n %}
+<div class="entity-summary mb-3">
+  <span class="entity-chip">
+    <i class="fas fa-school me-1"></i>
+    {% blocktrans with total=total_count %}{{ total }} lớp học{% endblocktrans %}
+  </span>
+  <span class="entity-chip info">
+    <i class="fas fa-calendar-day me-1"></i>
+    {% blocktrans with upcoming=upcoming_count|default:0 %}{{ upcoming }} sắp mở{% endblocktrans %}
+  </span>
+  <span class="entity-chip success">
+    <i class="fas fa-toggle-on me-1"></i>
+    {% blocktrans with ongoing=ongoing_count|default:0 %}{{ ongoing }} đang dạy{% endblocktrans %}
+  </span>
+</div>
+{% if classes %}
+  <div class="table-responsive">
+    <table class="table admin-table align-middle">
+      <thead>
+        <tr>
+          <th>{% trans "Lớp học" %}</th>
+          <th>{% trans "Khóa học" %}</th>
+          <th>{% trans "Giảng viên" %}</th>
+          <th>{% trans "Thời gian" %}</th>
+          <th>{% trans "Trạng thái" %}</th>
+          <th class="text-end">{% trans "Thao tác" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for class_item in classes %}
+          <tr>
+            <td>
+              <strong>{{ class_item.name }}</strong><br />
+              <span class="text-muted small">
+                {{ class_item.start_date|date:"d/m/Y" }} – {{ class_item.end_date|date:"d/m/Y" }}
+              </span>
+            </td>
+            <td>{{ class_item.course.title }}</td>
+            <td>
+              {% if class_item.teacher %}
+                {{ class_item.teacher.full_name }}
+              {% else %}
+                <span class="text-muted">{% trans "Chưa phân công" %}</span>
+              {% endif %}
+            </td>
+            <td class="small">
+              <div><i class="fas fa-clock me-1 text-primary"></i> {{ class_item.start_time|time:"H:i" }} - {{ class_item.end_time|time:"H:i" }}</div>
+              <div><i class="fas fa-users me-1 text-primary"></i> {{ class_item.max_students }} {% trans "chỉ tiêu" %}</div>
+            </td>
+            <td>
+              <span class="status-pill status-{{ class_item.status }}">
+                {{ class_item.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary me-1"
+                hx-get="{% url 'adminpanel:class-update' class_item.pk %}"
+                hx-target="#classes-section"
+                hx-swap="outerHTML"
+                hx-vals="{&quot;section&quot;: &quot;classes&quot;}"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                hx-get="{% url 'adminpanel:class-delete' class_item.pk %}"
+                hx-target="#admin-modal-content"
+                hx-swap="innerHTML"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_count and limit and total_count > limit %}
+    <p class="text-muted small mb-0">
+      {% blocktrans with limit=limit total=total_count %}
+        Hiển thị {{ limit }} lớp học gần đây trong tổng {{ total }}.
+      {% endblocktrans %}
+    </p>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-school fa-lg"></i>
+    <div>
+      <strong>{% trans "Chưa có lớp học" %}</strong><br />
+      {% trans "Hãy tạo lớp học để lập thời khóa biểu cho học viên." %}
+    </div>
+  </div>
+{% endif %}

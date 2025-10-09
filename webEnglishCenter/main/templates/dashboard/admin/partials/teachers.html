@@ -1,0 +1,160 @@
+<section id="teachers-section" class="teachers-section">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-chalkboard-user"></i> Quản lý giảng viên
+        </h3>
+        <p class="admin-card-subtitle">Tổng quan năng lực giảng dạy và mức độ tham gia của đội ngũ</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          hx-get="{% url 'adminpanel:teacher-create' %}"
+          hx-target="#teachers-section"
+          hx-swap="outerHTML"
+          hx-vals="{&quot;section&quot;: &quot;teachers&quot;}"
+        >
+          <i class="fas fa-user-plus"></i>
+          Mời giảng viên
+        </button>
+        <a class="btn btn-outline-primary" href="{% url 'dashboard:teachers:list' %}">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+          Mở danh sách đầy đủ
+        </a>
+      </div>
+    </div>
+    <div class="admin-summary-grid">
+      <article class="admin-summary-card">
+        <div class="summary-label">Tổng giảng viên</div>
+        <p class="summary-value">{{ teacher_stats.total|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-user-check"></i> {{ teacher_stats.active|default:0 }} đang giảng dạy
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Đang nghỉ phép</div>
+        <p class="summary-value">{{ teacher_stats.on_leave|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-plane-departure"></i> Cần sắp xếp người thay thế
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Tải giảng dạy</div>
+        <p class="summary-value">{{ teacher_stats.load_factor|floatformat:1 }}%</p>
+        <span class="summary-trend{% if teacher_stats.load_factor > 90 %} negative{% endif %}">
+          <i class="fas {% if teacher_stats.load_factor > 90 %}fa-fire{% else %}fa-gauge-high{% endif %}"></i>
+          Trung bình {{ teacher_stats.avg_classes|floatformat:1 }} lớp/giảng viên
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Điểm hài lòng</div>
+        <p class="summary-value">{{ teacher_stats.satisfaction|floatformat:1 }}%</p>
+        <span class="summary-trend">
+          <i class="fas fa-face-smile"></i> Mục tiêu 95%
+        </span>
+      </article>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-list-check"></i> Danh sách nhanh
+        </h3>
+        <p class="admin-card-subtitle">Quản lý hồ sơ giảng viên tức thì thông qua HTMX</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          hx-get="{% url 'adminpanel:teacher-list' %}"
+          hx-target="#teachers-htmx-list"
+          hx-swap="innerHTML"
+        >
+          <i class="fas fa-rotate"></i>
+          Tải lại
+        </button>
+      </div>
+    </div>
+    <div
+      id="teachers-htmx-list"
+      class="admin-entity-table"
+      hx-get="{% url 'adminpanel:teacher-list' %}"
+      hx-trigger="load, refresh-teachers from:body"
+      hx-target="this"
+      hx-swap="innerHTML"
+    >
+      <div class="entity-placeholder">
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-star"></i> Giảng viên nổi bật
+        </h3>
+        <p class="admin-card-subtitle">Top 5 giảng viên được đánh giá cao gần đây</p>
+      </div>
+    </div>
+    {% if top_teachers %}
+      <div class="table-responsive">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>Giảng viên</th>
+              <th>Chuyên môn</th>
+              <th>Số lớp</th>
+              <th>Ngày bắt đầu</th>
+              <th>Điểm</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for teacher in top_teachers %}
+              <tr>
+                <td>
+                  <strong>{{ teacher.full_name }}</strong><br />
+                  <span class="text-muted small">{{ teacher.email }}</span>
+                </td>
+                <td>{{ teacher.specialization|default:"Đang cập nhật" }}</td>
+                <td>{{ teacher.class_count }} lớp</td>
+                <td>{{ teacher.start_date|date:"d/m/Y"|default:"--" }}</td>
+                <td>
+                  <span class="admin-pill success">
+                    <i class="fas fa-medal"></i>
+                    {{ teacher.score|floatformat:1 }}/5
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    hx-get="{% url 'adminpanel:teacher-update' teacher.id %}"
+                    hx-target="#teachers-section"
+                    hx-swap="outerHTML"
+                    hx-vals="{&quot;section&quot;: &quot;teachers&quot;}"
+                  >
+                    <i class="fas fa-pen"></i>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-users-slash fa-lg"></i>
+        <div><strong>Chưa có dữ liệu đánh giá.</strong><br />Thu thập khảo sát để hiển thị báo cáo này.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>

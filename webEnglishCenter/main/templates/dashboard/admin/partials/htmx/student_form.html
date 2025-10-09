@@ -1,0 +1,120 @@
+{% load i18n %}
+<div
+  id="student-form-panel"
+  class="admin-form-panel active"
+  data-panel-mode="{% if is_update %}update{% else %}create{% endif %}"
+>
+  <div class="admin-form-card">
+    <div class="admin-form-header">
+      <div>
+        <div class="admin-form-title">
+          {% if panel_icon %}
+            <i class="{{ panel_icon }} me-2"></i>
+          {% endif %}
+          {{ panel_title }}
+        </div>
+        {% if intro_text %}
+          <p class="text-muted small mb-0">{{ intro_text }}</p>
+        {% elif entity_label %}
+          <p class="text-muted small mb-0">
+            {% if is_update %}
+              {% blocktrans with label=entity_label %}Cập nhật thông tin {{ label }}{% endblocktrans %}
+            {% else %}
+              {% blocktrans with label=entity_label %}Nhập thông tin {{ label }} mới{% endblocktrans %}
+            {% endif %}
+          </p>
+        {% endif %}
+      </div>
+      <div class="admin-form-header-actions">
+        <button type="button" class="btn btn-light btn-sm" data-admin-close-panel>
+          <i class="fas fa-xmark me-1"></i>
+          {% trans "Đóng" %}
+        </button>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      action="{{ form_action }}"
+      hx-post="{{ form_action }}"
+      hx-target="#student-form-panel"
+      hx-swap="outerHTML"
+      enctype="multipart/form-data"
+      hx-encoding="multipart/form-data"
+      hx-indicator="#student-form-spinner"
+    >
+      {% csrf_token %}
+      {{ form.media }}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger small mb-3" role="alert">
+          {% for error in form.non_field_errors %}
+            {{ error }}{% if not forloop.last %}<br />{% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="modal-form-grid">
+        {% for field in form %}
+          {% with widget=field.widget_type %}
+            {% if widget == "checkboxinput" %}
+              <div class="modal-form-item modal-form-item--checkbox{% if field.errors %} modal-form-item--error{% endif %}">
+                <div class="form-check">
+                  {{ field }}
+                  <label class="form-check-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                      <span class="text-danger">*</span>
+                    {% endif %}
+                  </label>
+                </div>
+                {% if field.help_text %}
+                  <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+                {% for error in field.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div
+                class="modal-form-item{% if widget == 'textarea' or widget == 'selectmultiple' or widget == 'checkboxselectmultiple' or widget == 'clearablefileinput' or widget == 'fileinput' %} modal-form-item--full{% endif %}{% if field.errors %} modal-form-item--error{% endif %}"
+              >
+                <label class="form-label" for="{{ field.id_for_label }}">
+                  {{ field.label }}
+                  {% if field.field.required %}
+                    <span class="text-danger">*</span>
+                  {% endif %}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                  <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+                {% for error in field.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+        {% endfor %}
+      </div>
+
+      <div class="admin-form-footer">
+        <button type="button" class="btn btn-light" data-admin-close-panel>
+          {% trans "Hủy" %}
+        </button>
+        <button type="submit" class="btn btn-primary">
+          {% if submit_icon %}
+            <i class="{{ submit_icon }} me-2"></i>
+          {% endif %}
+          {{ submit_label|default:_("Lưu") }}
+        </button>
+      </div>
+
+      <div id="student-form-spinner" class="admin-form-spinner" aria-hidden="true">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{% trans "Đang xử lý" %}</span>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

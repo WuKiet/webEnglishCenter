@@ -1,0 +1,150 @@
+<section id="classes-section" class="classes-section">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-school"></i> Quản lý lớp học
+        </h3>
+        <p class="admin-card-subtitle">Tổng quan về năng lực lớp và mức độ phủ kín</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          hx-get="{% url 'adminpanel:class-create' %}"
+          hx-target="#classes-section"
+          hx-swap="outerHTML"
+          hx-vals="{&quot;section&quot;: &quot;classes&quot;}"
+        >
+          <i class="fas fa-plus"></i>
+          Tạo lớp học
+        </button>
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-diagram-project"></i>
+          Lập thời khóa biểu
+        </a>
+      </div>
+    </div>
+    <div class="admin-summary-grid">
+      <article class="admin-summary-card">
+        <div class="summary-label">Tổng số lớp</div>
+        <p class="summary-value">{{ class_stats.total|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-person-chalkboard"></i> {{ class_stats.ongoing|default:0 }} đang dạy
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Sắp khai giảng</div>
+        <p class="summary-value">{{ class_stats.upcoming|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-clock-rotate-left"></i> Chuẩn bị giảng viên
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Sĩ số trung bình</div>
+        <p class="summary-value">{{ class_stats.avg_size|floatformat:1 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-people-group"></i> Tối đa {{ class_stats.max_size|default:0 }}
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Tỷ lệ lấp đầy</div>
+        <p class="summary-value">{{ class_stats.fill_rate|floatformat:1 }}%</p>
+        <span class="summary-trend{% if class_stats.fill_rate > 90 %} negative{% endif %}">
+          <i class="fas {% if class_stats.fill_rate > 90 %}fa-fire{% else %}fa-chart-line{% endif %}"></i>
+          Cân nhắc mở thêm lớp
+        </span>
+      </article>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-rectangle-list"></i> Danh sách lớp học
+        </h3>
+        <p class="admin-card-subtitle">Điều phối lịch học và giáo viên phụ trách</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          hx-get="{% url 'adminpanel:class-list' %}"
+          hx-target="#classes-htmx-list"
+          hx-swap="innerHTML"
+        >
+          <i class="fas fa-rotate"></i>
+          Tải lại
+        </button>
+      </div>
+    </div>
+    <div
+      id="classes-htmx-list"
+      class="admin-entity-table"
+      hx-get="{% url 'adminpanel:class-list' %}"
+      hx-trigger="load, refresh-classes from:body"
+      hx-target="this"
+      hx-swap="innerHTML"
+    >
+      <div class="entity-placeholder">
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-list"></i> Lớp đang hoạt động
+        </h3>
+        <p class="admin-card-subtitle">Thông tin quan trọng của các lớp đang diễn ra</p>
+      </div>
+    </div>
+    {% if active_classes %}
+      <div class="table-responsive">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>Lớp học</th>
+              <th>Khóa học</th>
+              <th>Giảng viên</th>
+              <th>Lịch học</th>
+              <th>Sĩ số</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in active_classes %}
+              <tr>
+                <td>
+                  <strong>{{ item.name }}</strong><br />
+                  <span class="text-muted small">{{ item.status_display }}</span>
+                </td>
+                <td>{{ item.course_title }}</td>
+                <td>{{ item.teacher_name|default:"Đang cập nhật" }}</td>
+                <td>
+                  {{ item.start_date|date:"d/m" }} - {{ item.end_date|date:"d/m" }}<br />
+                  <span class="text-muted small">{{ item.schedule_summary }}</span>
+                </td>
+                <td>
+                  <span class="admin-pill {% if item.fill_percent|floatformat:0 > 85 %}warning{% else %}success{% endif %}">
+                    <i class="fas fa-user-friends"></i>
+                    {{ item.enrolled }}/{{ item.capacity }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-school-circle-xmark fa-lg"></i>
+        <div><strong>Chưa có lớp học nào.</strong><br />Tạo lớp mới hoặc kích hoạt một đợt tuyển sinh.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>

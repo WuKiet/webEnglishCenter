@@ -1,0 +1,229 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Trang học viên" %}{% endblock %}
+
+{% block content %}
+  <section class="stat-grid mb-4">
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Tiến độ" %}</span>
+      <span class="stat-value">{{ dashboard_stats.overall_progress }}%</span>
+      <span class="stat-subtitle">{% trans "Hoàn thành tổng thể" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Buổi đã hoàn thành" %}</span>
+      <span class="stat-value">{{ dashboard_stats.sessions_completed }}</span>
+      <span class="stat-subtitle">{% trans "Tổng số buổi" %}: {{ dashboard_stats.sessions_total }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Bài tập cần làm" %}</span>
+      <span class="stat-value">{{ dashboard_stats.assignments }}</span>
+      <span class="stat-subtitle">{% trans "Luyện tập để tiến bộ" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Bài kiểm tra sắp tới" %}</span>
+      <span class="stat-value">{{ dashboard_stats.upcoming_exams }}</span>
+      <span class="stat-subtitle">{% trans "Kiểm tra đánh giá" %}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">{% trans "Công nợ" %}</span>
+      <span class="stat-value">{{ dashboard_stats.outstanding_total|floatformat:0 }}₫</span>
+      <span class="stat-subtitle">{% trans "Thanh toán còn lại" %}</span>
+    </div>
+  </section>
+
+  <section class="portal-card mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-4">
+      <div>
+        <h2 class="mb-3">{% trans "Trang cá nhân" %}</h2>
+        {% if student %}
+          <p class="text-muted mb-2">{{ student.email }} · {{ student.phone }}</p>
+          <p class="mb-1"><i class="fas fa-map-marker-alt me-2 text-primary"></i>{{ student.address|default: _("Chưa cập nhật") }}</p>
+          <p class="mb-0"><i class="fas fa-graduation-cap me-2 text-primary"></i>{% trans "Trình độ" %}: {{ student.get_level_display }}</p>
+        {% endif %}
+      </div>
+      <div class="w-100 w-lg-50">
+        <div class="progress-line mb-2"><span style="width: {{ progress_percent }}%"></span></div>
+        <p class="text-muted mb-0">{% blocktrans %}Bạn đã hoàn thành {{ progress_percent }}% lộ trình học tập của mình.{% endblocktrans %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-card mb-4">
+    <h2>{% trans "Luyện nghe – nói – đọc – viết" %}</h2>
+    <div class="skill-grid">
+      {% for module in skill_modules %}
+        <div class="skill-card">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="fw-semibold">{{ module.title }}</span>
+            <i class="{{ module.icon }}"></i>
+          </div>
+          <p class="text-muted mb-2">{% blocktrans %}{{ module.count }} tài nguyên sẵn sàng luyện tập{% endblocktrans %}</p>
+          <div class="skill-progress"><span style="width: {{ module.progress }}%"></span></div>
+          <small class="text-muted">{% blocktrans %}Tiến độ kỹ năng: {{ module.progress }}%{% endblocktrans %}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>{% trans "Khóa học trực tuyến" %}</h2>
+      <span class="flashcard-pill"><i class="fas fa-layer-group"></i> {{ course_cards|length }} {% trans "khóa học" %}</span>
+    </div>
+    <div class="row g-3">
+      {% for course in course_cards %}
+        <div class="col-12 col-lg-6">
+          <article class="course-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h3 class="h5 mb-1">{{ course.course_title }}</h3>
+                <span class="badge-soft">{{ course.level_display }}</span>
+              </div>
+              {% if course.class_name %}
+                <small class="text-muted">{{ course.class_name }}</small>
+              {% endif %}
+            </div>
+            <div class="course-meta">
+              {% if course.next_session %}
+                <span><i class="fas fa-calendar-alt me-1 text-primary"></i>{{ course.next_session.date|date:"d/m" }} · {{ course.next_session.start_time|time:"H:i" }}</span>
+              {% endif %}
+              <span><i class="fas fa-check-circle me-1 text-success"></i>{% trans "Tiến độ" %}: {{ course.progress }}%</span>
+              <span><i class="fas fa-receipt me-1 text-warning"></i>{{ course.status_display }}</span>
+            </div>
+            <div>
+              <div class="progress-line"><span style="width: {{ course.progress }}%"></span></div>
+              <small class="text-muted">{% blocktrans %}Hoàn thành {{ course.progress }}% nội dung khóa học{% endblocktrans %}</small>
+            </div>
+          </article>
+        </div>
+      {% empty %}
+        <p class="text-muted">{% trans "Bạn chưa đăng ký khóa học nào." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-xl-6">
+      <section class="portal-card h-100">
+        <h2>{% trans "Luyện phát âm bằng AI" %}</h2>
+        <p class="text-muted">{% trans "Ghi âm giọng nói, so sánh với mẫu chuẩn và nhận phản hồi tức thì." %}</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <div class="stat-card flex-grow-1">
+            <span class="stat-label">{% trans "Lần luyện tập" %}</span>
+            <span class="stat-value">{{ pronunciation_stats.attempts }}</span>
+            <span class="stat-subtitle">{% trans "Trong tháng này" %}</span>
+          </div>
+          <div class="stat-card flex-grow-1">
+            <span class="stat-label">{% trans "Độ chính xác" %}</span>
+            <span class="stat-value">{{ pronunciation_stats.accuracy }}%</span>
+            <span class="stat-subtitle">{% trans "Độ khớp với mẫu chuẩn" %}</span>
+          </div>
+          <div class="stat-card flex-grow-1">
+            <span class="stat-label">{% trans "Chuỗi ngày" %}</span>
+            <span class="stat-value">{{ pronunciation_stats.streak }}</span>
+            <span class="stat-subtitle">{% trans "Ngày luyện liên tiếp" %}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="portal-card h-100">
+        <h2>{% trans "Flashcards từ vựng" %}</h2>
+        <p class="text-muted">{% trans "Học từ mới theo chủ đề, có hình ảnh và âm thanh minh họa." %}</p>
+        <ul class="list-clean">
+          {% for flashcard in flashcard_sets %}
+            <li class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ flashcard.title }}</strong>
+                <div class="text-muted small">{% blocktrans %}Cấp độ {{ flashcard.level }}{% endblocktrans %}</div>
+              </div>
+              <span class="badge-soft">{{ flashcard.estimated_words }} {% trans "từ vựng" %}</span>
+            </li>
+          {% empty %}
+            <li class="text-muted">{% trans "Các bộ flashcard sẽ xuất hiện khi bạn tham gia khóa học." %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="portal-card mb-4">
+    <h2>{% trans "Bài kiểm tra & chấm điểm tự động" %}</h2>
+    <div class="table-responsive">
+      <table class="table table-portal align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Thời gian" %}</th>
+            <th>{% trans "Bài kiểm tra" %}</th>
+            <th>{% trans "Lớp" %}</th>
+            <th>{% trans "Thời lượng" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exam in upcoming_exams %}
+            <tr>
+              <td>{{ exam.exam_date|date:"d/m/Y H:i" }}</td>
+              <td>{{ exam.title }}</td>
+              <td>{{ exam.class_name }}</td>
+              <td>{{ exam.duration }} {% trans "phút" %}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="text-muted">{% trans "Bạn chưa có bài kiểm tra nào sắp diễn ra." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="portal-card mb-4">
+    <h2>{% trans "Theo dõi tiến độ học tập" %}</h2>
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <ul class="timeline">
+          {% for session in upcoming_schedule %}
+            <li>
+              <strong>{{ session.date|date:"d/m" }}</strong>
+              <div class="text-muted small">{{ session.class_group.name }} · {{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</div>
+            </li>
+          {% empty %}
+            <li class="text-muted">{% trans "Bạn không có buổi học nào sắp tới." %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col-12 col-lg-6">
+        <h3 class="h6 fw-semibold mb-3">{% trans "Biểu đồ hoàn thành theo tháng" %}</h3>
+        <ul class="list-clean">
+          {% for item in monthly_progress %}
+            <li class="d-flex justify-content-between align-items-center">
+              <span>{{ item.label }}</span>
+              <div class="progress-line flex-grow-1 mx-3"><span style="width: {{ item.completed|add:0|floatformat:0 }}0%"></span></div>
+              <span class="badge-soft">{{ item.completed }} {% trans "buổi" %}</span>
+            </li>
+          {% empty %}
+            <li class="text-muted">{% trans "Chưa có dữ liệu thống kê." %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Lịch sử hoạt động" %}</h2>
+    <ul class="resource-feed">
+      {% for event in learning_feed %}
+        <li>
+          <div>
+            <strong>{{ event.title }}</strong>
+            <div class="text-muted small">{{ event.subtitle }}</div>
+          </div>
+          <span class="text-muted small">{{ event.time }}</span>
+        </li>
+      {% empty %}
+        <li class="text-muted">{% trans "Các sự kiện học tập của bạn sẽ xuất hiện tại đây." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

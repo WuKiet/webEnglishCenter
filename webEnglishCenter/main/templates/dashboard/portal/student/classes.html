@@ -1,0 +1,55 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Lịch học & lớp" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <h2>{% trans "Lịch học sắp tới" %}</h2>
+    <ul class="timeline">
+      {% for group in schedule_timeline %}
+        <li>
+          <strong>{{ group.date|date:"d/m/Y" }}</strong>
+          <div class="mt-2">
+            {% for session in group.sessions %}
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <div class="fw-semibold">{{ session.class_group.name }}</div>
+                  <div class="text-muted small">{% trans "Phòng" %}: {{ session.room|default:_("Đang cập nhật") }}</div>
+                </div>
+                <div class="text-muted small">
+                  <i class="fas fa-clock me-1"></i>{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </li>
+      {% empty %}
+        <li class="text-muted">{% trans "Bạn chưa có lịch học nào." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Danh sách lớp học" %}</h2>
+    <div class="row g-3">
+      {% for course in course_cards %}
+        {% if course.class %}
+          <div class="col-12 col-lg-6">
+            <div class="course-card h-100">
+              <header class="mb-2">
+                <h3 class="h5 mb-1">{{ course.class_name }}</h3>
+                <div class="text-muted small">{{ course.course_title }} · {{ course.level_display }}</div>
+              </header>
+              <p class="text-muted mb-3">{% blocktrans %}Tỉ lệ hoàn thành {{ course.progress }}%{% endblocktrans %}</p>
+              <div class="progress-line mb-3"><span style="width: {{ course.progress }}%"></span></div>
+              <div class="text-muted small"><i class="fas fa-calendar me-1"></i>{{ course.class.start_date|date:"d/m/Y" }} - {{ course.class.end_date|date:"d/m/Y" }}</div>
+            </div>
+          </div>
+        {% endif %}
+      {% empty %}
+        <p class="text-muted">{% trans "Bạn chưa được xếp lớp." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

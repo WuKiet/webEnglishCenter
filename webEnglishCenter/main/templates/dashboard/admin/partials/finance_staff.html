@@ -1,0 +1,96 @@
+<section id="finance-section" class="finance-section">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-user-shield"></i> Đội ngũ tài chính
+        </h3>
+        <p class="admin-card-subtitle">Theo dõi quyền hạn và khối lượng công việc của phòng tài chính</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          hx-get="{% url 'adminpanel:finance-staff-create' %}"
+          hx-target="#finance-section"
+          hx-swap="outerHTML"
+          hx-vals="{&quot;section&quot;: &quot;finance&quot;}"
+        >
+          <i class="fas fa-user-plus"></i>
+          Thêm nhân viên tài chính
+        </button>
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-user-gear"></i>
+          Phân quyền chi tiết
+        </a>
+      </div>
+    </div>
+    <div class="admin-summary-grid">
+      <article class="admin-summary-card">
+        <div class="summary-label">Số lượng nhân sự</div>
+        <p class="summary-value">{{ finance_staff.total|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-user-tie"></i> {{ finance_staff.managers|default:0 }} quản lý
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Hạn mức phê duyệt cao nhất</div>
+        <p class="summary-value">{{ finance_staff.max_limit|default:"0 đ" }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-shield-halved"></i> Trung bình {{ finance_staff.avg_limit|default:"0 đ" }}
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Phiên làm việc tháng này</div>
+        <p class="summary-value">{{ finance_staff.sessions_month|default:0 }}</p>
+        <span class="summary-trend">
+          <i class="fas fa-calendar-check"></i> Yêu cầu đã xử lý
+        </span>
+      </article>
+      <article class="admin-summary-card">
+        <div class="summary-label">Tỷ lệ đúng hạn</div>
+        <p class="summary-value">{{ finance_staff.on_time|floatformat:1 }}%</p>
+        <span class="summary-trend">
+          <i class="fas fa-face-smile-beam"></i> Liên tục cải thiện
+        </span>
+      </article>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-clipboard-list"></i> Danh sách nhân sự
+        </h3>
+        <p class="admin-card-subtitle">Truy cập nhanh thông tin liên hệ và quyền phê duyệt</p>
+      </div>
+      <div class="admin-actions">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          hx-get="{% url 'adminpanel:finance-staff-list' %}"
+          hx-target="#finance-staff-htmx-list"
+          hx-swap="innerHTML"
+        >
+          <i class="fas fa-rotate"></i>
+          Tải lại
+        </button>
+      </div>
+    </div>
+    <div
+      id="finance-staff-htmx-list"
+      class="admin-entity-table"
+      hx-get="{% url 'adminpanel:finance-staff-list' %}"
+      hx-trigger="load, refresh-finance-staff from:body"
+      hx-target="this"
+      hx-swap="innerHTML"
+    >
+      <div class="entity-placeholder">
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+        <div class="placeholder-line"></div>
+      </div>
+    </div>
+  </div>
+</section>

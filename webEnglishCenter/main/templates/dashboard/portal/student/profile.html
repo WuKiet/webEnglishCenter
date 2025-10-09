@@ -1,0 +1,60 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Trang cá nhân" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <h2>{% trans "Thông tin học viên" %}</h2>
+    <div class="profile-grid">
+      <div>
+        <p class="mb-1"><strong>{% trans "Họ và tên" %}:</strong> {{ student.full_name }}</p>
+        <p class="mb-1"><strong>Email:</strong> {{ student.email }}</p>
+        <p class="mb-1"><strong>{% trans "Số điện thoại" %}:</strong> {{ student.phone }}</p>
+        <p class="mb-1"><strong>{% trans "Địa chỉ" %}:</strong> {{ student.address|default:_("Chưa cập nhật") }}</p>
+        <p class="mb-1"><strong>{% trans "Trình độ" %}:</strong> {{ student.get_level_display }}</p>
+        <p class="mb-0"><strong>{% trans "Trạng thái" %}:</strong> {{ student.get_status_display }}</p>
+      </div>
+      <div class="portal-card bg-white h-100">
+        <h3 class="h6 fw-semibold mb-2">{% trans "Thống kê nhanh" %}</h3>
+        <p class="mb-1">{% trans "Tiến độ tổng thể" %}: <strong>{{ progress_percent }}%</strong></p>
+        <p class="mb-1">{% trans "Số khóa học" %}: <strong>{{ course_cards|length }}</strong></p>
+        <p class="mb-1">{% trans "Bài tập đang mở" %}: <strong>{{ assignments|length }}</strong></p>
+        <p class="mb-0">{% trans "Bài kiểm tra sắp tới" %}: <strong>{{ upcoming_exams|length }}</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-card mb-4">
+    <h2>{% trans "Kỹ năng đang luyện tập" %}</h2>
+    <div class="skill-grid">
+      {% for module in skill_modules %}
+        <div class="skill-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">{{ module.title }}</span>
+            <i class="{{ module.icon }}"></i>
+          </div>
+          <div class="skill-progress"><span style="width: {{ module.progress }}%"></span></div>
+          <small class="text-muted">{% blocktrans %}{{ module.count }} tài nguyên · tiến độ {{ module.progress }}%{% endblocktrans %}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Hoạt động gần đây" %}</h2>
+    <ul class="resource-feed">
+      {% for event in learning_feed %}
+        <li>
+          <div>
+            <strong>{{ event.title }}</strong>
+            <div class="text-muted small">{{ event.subtitle }}</div>
+          </div>
+          <span class="text-muted small">{{ event.time }}</span>
+        </li>
+      {% empty %}
+        <li class="text-muted">{% trans "Chưa có hoạt động nào được ghi nhận." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

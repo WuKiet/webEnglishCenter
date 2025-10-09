@@ -1,0 +1,47 @@
+﻿{% extends "dashboard/portal/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Hồ sơ giảng viên" %}{% endblock %}
+
+{% block content %}
+  <section class="portal-card mb-4">
+    <h2>{% trans "Thông tin giảng viên" %}</h2>
+    <div class="profile-grid">
+      <div>
+        <p class="mb-1"><strong>{% trans "Họ và tên" %}:</strong> {{ teacher.full_name }}</p>
+        <p class="mb-1"><strong>Email:</strong> {{ teacher.email }}</p>
+        <p class="mb-1"><strong>{% trans "Điện thoại" %}:</strong> {{ teacher.phone }}</p>
+        <p class="mb-1"><strong>{% trans "Địa chỉ" %}:</strong> {{ teacher.address|default:_("Chưa cập nhật") }}</p>
+        <p class="mb-1"><strong>{% trans "Ngày bắt đầu" %}:</strong> {{ teacher.start_date|date:"d/m/Y" }}</p>
+        <p class="mb-0"><strong>{% trans "Trạng thái" %}:</strong> {{ teacher.get_status_display }}</p>
+      </div>
+      <div class="portal-card bg-white h-100">
+        <h3 class="h6 fw-semibold mb-2">{% trans "Thống kê giảng dạy" %}</h3>
+        <p class="mb-1">{% trans "Lớp phụ trách" %}: <strong>{{ teacher_stats.total_classes }}</strong></p>
+        <p class="mb-1">{% trans "Lớp đang giảng" %}: <strong>{{ teacher_stats.active_classes }}</strong></p>
+        <p class="mb-1">{% trans "Học viên" %}: <strong>{{ teacher_stats.total_students }}</strong></p>
+        <p class="mb-0">{% trans "Thu nhập cơ bản" %}: <strong>{{ salary_summary.base_salary|floatformat:0 }}₫</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-card">
+    <h2>{% trans "Tài nguyên gần đây" %}</h2>
+    <ul class="resource-feed">
+      {% for item in resource_feed %}
+        <li>
+          <div>
+            <strong>{{ item.class_name }}</strong>
+            <div class="text-muted small">{{ item.lesson_title }}</div>
+          </div>
+          <span class="text-muted small">
+            {% if item.has_material %}<i class="fas fa-file me-1 text-success"></i>{% trans "Tài liệu" %}{% endif %}
+            {% if item.has_video %}<i class="fas fa-video ms-2 me-1 text-primary"></i>{% trans "Video" %}{% endif %}
+          </span>
+        </li>
+      {% empty %}
+        <li class="text-muted">{% trans "Chưa có tài nguyên nào được cập nhật." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

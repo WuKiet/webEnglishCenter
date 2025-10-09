@@ -1,0 +1,73 @@
+<section>
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-calendar-alt"></i> Class calendar
+        </h3>
+        <p class="admin-card-subtitle">Interactive timetable for all scheduled sessions</p>
+      </div>
+      <div class="admin-actions">
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-calendar-plus"></i>
+          Add session
+        </a>
+        <a class="btn btn-outline-primary" href="#">
+          <i class="fas fa-print"></i>
+          Export calendar
+        </a>
+      </div>
+    </div>
+    <div id="admin-schedule-calendar" class="admin-calendar"></div>
+    {% if schedule_events %}
+      {{ schedule_events|json_script:"schedule-events-data" }}
+    {% endif %}
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h3 class="admin-card-title">
+          <i class="fas fa-list-check"></i> Upcoming sessions
+        </h3>
+        <p class="admin-card-subtitle">Snapshot of classes starting soon</p>
+      </div>
+    </div>
+    {% if upcoming_schedule %}
+      <div class="schedule-grid">
+        {% for item in upcoming_schedule %}
+          <article class="schedule-card">
+            <div class="time">
+              <i class="fas fa-calendar-day me-1"></i>
+              {{ item.date|date:"l &middot; d/m" }}
+            </div>
+            <div class="class-name">{{ item.class_name }}</div>
+            <div class="meta">
+              <i class="fas fa-clock me-1"></i>
+              {{ item.start_time }} - {{ item.end_time }}
+            </div>
+            <div class="meta">
+              <i class="fas fa-location-dot me-1"></i>
+              Room {{ item.room }}
+            </div>
+            <div class="meta">
+              <i class="fas fa-person-chalkboard me-1"></i>
+              {{ item.teacher|default:"Updating" }}
+            </div>
+            {% if item.status %}
+              <span class="admin-pill {% if item.status == 'scheduled' %}success{% elif item.status == 'completed' %}neutral{% else %}warning{% endif %}">
+                <i class="fas fa-info-circle"></i>
+                {{ item.status_label }}
+              </span>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-calendar-xmark fa-lg"></i>
+        <div><strong>No sessions scheduled.</strong><br />Add new timetable entries to populate the calendar.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>
